@@ -1,0 +1,22 @@
+// Presets from Dropper Concentrate Ion Calculator and Recipe Creator v1.5.13
+// © 2025 Collin Arneson. Adapted for Dropwise 2026-12-25. AGPL-3.0, see LICENSE.txt.
+export const configs = [
+  "name=AIO slurry 5:4|MgCl₂·6H₂O=0.05|MgSO₄·7H₂O=0.2|NaCl=0.125|KCl=0.0833333|CaCO₃ (slurry)=1.|volume 1=300.|desired ppm/drop: vol 1 (CaCO₃)=4.|volume 2=60.|water volume added (batch size)=90.|mass/drop (g) (nominal)=0.074|mass/drop (measured)=0.074|v=2",
+  "name=Nordic Filter CaSiO3|MgCl₂·6H₂O=0.1465|MgSO₄·7H₂O=0.1868|KCl=0.006|NaHCO₃=0.275|NaNO₃ (1% solution)=0.005|CaCO₃ (slurry)=0.725|CaSiO₃ (slurry)=0.275|volume 1=300.|desired ppm/drop: vol 1 (CaCO₃)=5.|volume 2=60.|water volume added (batch size)=85.|mass/drop (g) (nominal)=0.0782|mass/drop (measured)=0.0782|v=2",
+  "name=GH: Mg|MgCl₂·6H₂O=0.5|MgSO₄·7H₂O=0.5|NaCl=0.15|KCl=0.1|volume 1=300.|desired ppm/drop: vol 1 (CaCO₃)=2.|volume 2=60.|water volume added (batch size)=90.|mass/drop (g) (nominal)=0.074|mass/drop (measured)=0.074|v=2",
+  "name=GH: Ca|CaCl₂·2H₂O=1.|NaCl=0.15|KCl=0.1|volume 1=300.|desired ppm/drop: vol 1 (CaCO₃)=2.|volume 2=60.|water volume added (batch size)=90.|mass/drop (g) (nominal)=0.074|mass/drop (measured)=0.074|v=2",
+  "name=GH: Ca slurry|CaCl₂·2H₂O=0.5|NaCl=0.15|KCl=0.1|CaSO₄·2H₂O (slurry)=0.5|volume 1=300.|desired ppm/drop: vol 1 (CaCO₃)=2.|volume 2=60.|water volume added (batch size)=90.|mass/drop (g) (nominal)=0.074|mass/drop (measured)=0.074|v=2",
+  "name=KH: HCO3|NaHCO₃=0.8|KHCO₃=0.2|volume 1=300.|desired ppm/drop: vol 1 (CaCO₃)=2.|volume 2=60.|water volume added (batch size)=90.|mass/drop (g) (nominal)=0.074|mass/drop (measured)=0.074|v=2",
+  "name=KH: malate|Na₂(malate)=0.8|K₂(malate)=0.2|volume 1=300.|desired ppm/drop: vol 1 (CaCO₃)=2.|volume 2=60.|water volume added (batch size)=90.|mass/drop (g) (nominal)=0.074|mass/drop (measured)=0.074|v=2",
+  "name=Silica|SiO₂ (colloidal)=2.|volume 1=300.|desired ppm/drop: vol 1 (CaCO₃)=4.|volume 2=60.|water volume added (batch size)=80.|mass/drop (g) (nominal)=0.074|mass/drop (measured)=0.074|v=2"
+,
+  // Round 2 DIY, followed by the separate anhydrous edition. Preserve Q13 precision.
+  "name=Laurentide (v8.4)|MgCl₂·6H₂O=0.1|MgSO₄·7H₂O=0.4|NaCl=0.08333333|KCl=0.03333333|NaHCO₃=0.25|NaNO₃=0.0166666|CaCO₃ (slurry)=0.75|volume 1=300.|desired ppm/drop: vol 1 (CaCO₃)=5.|volume 2=60.|water volume added (batch size)=90.|mass/drop (g) (nominal)=0.0757|mass/drop (measured)=0.0757|v=2",
+  "name=Nordic (v2.1)|MgSO₄·7H₂O=0.25|NaCl=0.15|KCl=0.006|NaNO₃=0.005|MgCO₃ (slurry)=0.083333|CaCO₃ (slurry)=0.91666667|volume 1=300.|desired ppm/drop: vol 1 (CaCO₃)=5.|volume 2=60.|water volume added (batch size)=90.|mass/drop (g) (nominal)=0.0756|mass/drop (measured)=0.0756|v=2",
+  "name=Espresso (v2.6)|MgCl₂·6H₂O=0.158333|MgSO₄·7H₂O=0.21666667|NaCl=0.05|KCl=0.05|NaNO₃=0.0166667|Na₂(malate)=0.125|CaCO₃ (slurry)=0.875|volume 1=300.|desired ppm/drop: vol 1 (CaCO₃)=5.|volume 2=60.|water volume added (batch size)=90.|mass/drop (g) (nominal)=0.076|mass/drop (measured)=0.076|v=2",
+  "name=Tethys (v6.4)|MgCl₂·6H₂O=0.15|MgSO₄·7H₂O=0.1|NaCl=0.1833333|KCl=0.083333|NaNO₃=0.025|MgCO₃ (slurry)=0.2|CaCO₃ (slurry)=0.8|volume 1=300.|desired ppm/drop: vol 1 (CaCO₃)=5.|volume 2=60.|water volume added (batch size)=90.|mass/drop (g) (nominal)=0.0727|mass/drop (measured)=0.0727|v=2",
+  "name=Laurentide v8.4 · anhydrous|MgCl₂·6H₂O=0.1|MgSO₄ anh.=0.4|NaCl=0.08333333|KCl=0.03333333|NaHCO₃=0.25|NaNO₃=0.0166666|CaCO₃ (slurry)=0.75|volume 1=300.|desired ppm/drop: vol 1 (CaCO₃)=5.|volume 2=60.|water volume added (batch size)=90.|mass/drop (g) (nominal)=0.0757|mass/drop (measured)=0.0757|v=2",
+  "name=Nordic v2.1 · anhydrous|MgSO₄ anh.=0.25|NaCl=0.15|KCl=0.006|NaNO₃=0.005|MgCO₃ (slurry)=0.083333|CaCO₃ (slurry)=0.91666667|volume 1=300.|desired ppm/drop: vol 1 (CaCO₃)=5.|volume 2=60.|water volume added (batch size)=90.|mass/drop (g) (nominal)=0.0756|mass/drop (measured)=0.0756|v=2",
+  "name=Tethys v6.4 · anhydrous|MgCl₂·6H₂O=0.15|MgSO₄ anh.=0.1|NaCl=0.1833333|KCl=0.083333|NaNO₃=0.025|MgCO₃ (slurry)=0.2|CaCO₃ (slurry)=0.8|volume 1=300.|desired ppm/drop: vol 1 (CaCO₃)=5.|volume 2=60.|water volume added (batch size)=90.|mass/drop (g) (nominal)=0.076|mass/drop (measured)=0.076|v=2",
+  "name=Espresso v2.6 · anhydrous|MgCl₂·6H₂O=0.158333|MgSO₄ anh.=0.216666667|NaCl=0.05|KCl=0.05|NaNO₃=0.0166667|Na₂(malate)=0.125|CaCO₃ (slurry)=0.875|volume 1=300.|desired ppm/drop: vol 1 (CaCO₃)=5.|volume 2=60.|water volume added (batch size)=90.|mass/drop (g) (nominal)=0.0727|mass/drop (measured)=0.0727|v=2"
+];
