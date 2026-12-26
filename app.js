@@ -2,8 +2,8 @@
 import {standard,ions,symbols,waterIons,defaultWater,compounds,fieldNames,ratioText as ratio,doseWeight,alternatives,switchForm,positive,nonnegative,sum,keyName,validName,validConstants,validRecipe,parseConfig,config,presets,calc,validWater,baseWater,drink} from './model.js'
 import {icon,gem,waves} from './art.js'
 import {readData,validPrefs,customRecipe,defaultPrefs} from './preferences.js'
-import {guide} from './guide.js?v=20261226b'
-import {identity,flask,animateFlask} from './flasks.js?v=20261226b'
+import {guide} from './guide.js?v=20261226c'
+import {identity,flask,animateFlask} from './flasks.js?v=20261226c'
 
 const $=s=>document.querySelector(s)
 const main=$('#main'), dlg=$('#modal'), copy=x=>JSON.parse(JSON.stringify(x))

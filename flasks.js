@@ -2,10 +2,10 @@
 import {presets} from './model.js'
 
 const tasting = {
- laurentide: ['Bright, floral & tropical', 'Very light roasts, especially pour-over', 'Citrus blossom'],
+ laurentide: ['Bright, floral & tropical', 'Very light roasts, especially pour-over', 'Sunbeam'],
  nordic: ['Crisp, clean & delicate', 'Light-roast filter coffee or espresso', 'Snowcap'],
- espresso: ['Juicy, with lingering fruit', 'Light to medium espresso', 'Cherry'],
- tethys: ['Round, sweet & mellow', 'Chocolatey espresso or darker filter roasts', 'Cocoa']
+ espresso: ['Juicy, with lingering fruit', 'Light to medium espresso', 'Pulse'],
+ tethys: ['Round, sweet & mellow', 'Chocolatey espresso or darker filter roasts', 'Starlight']
 }
 const general = [
  ['Balanced hardness & buffer','An all-in-one dose for filter or espresso'],
@@ -43,19 +43,29 @@ const shapes={
 }
 const sparkle=(x,y,n,col='#fff')=>`<path fill="${col}" transform="translate(${x} ${y}) scale(${n/10})" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12"/>`
 const shine=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="white" fill-opacity=".26" stroke="#fff" stroke-opacity=".7" stroke-width="1.25"/><circle cx="${cx-r*.25}" cy="${cy-r*.35}" r="${r*.29}" fill="white"/>`
-function flower(x,y,r){
- return `<g transform="translate(${x} ${y}) rotate(-14) scale(${r/22})">
- ${[0,72,144,216,288].map(a=>`<path transform="rotate(${a})" d="M0 1C-26-21 8-29 9-15Q12-7 0 1" fill="#fffdf3" stroke="#fc99a9" stroke-width="1.6"/>`).join('')}
- <circle r="8" fill="#ffa330"/><circle r="4.6" cy="-1" fill="#ffdb4f"/></g>`
-}
-const fruit=`<path d="M-19 4Q-16-16-1-10Q16-18 17 2Q17 17 0 19Q-15 18-19 4" fill="#ed2955" stroke="#981b52" stroke-width="3"/><path d="M-18 4Q-2 23 14-4Q19 11 2 17Q-14 19-18 4" fill="#b91450"/><ellipse cx="-8" cy="-4" rx="5.6" ry="3" transform="rotate(-32 -8 -4)" fill="#ffb5a2"/>`
-function garnish(kind){
+// The costume sits inside the moving group, so both flask sizes share one design.
+function outfit(kind){
  switch(kind){
- case 'laurentide':return `<g transform="rotate(-18 75 55)">
- <circle cx="68" cy="50" r="26" fill="#ff983b" stroke="#bc4662" stroke-width="2.8"/>
- <circle cx="68" cy="50" r="21.5" fill="#ffc143" stroke="#fffbd0" stroke-width="3"/>
- <path d="M68 29V71M47 50H89M53 35L83 65M53 65L83 35" stroke="#fffbe5" stroke-width="2.4"/><circle cx="68" cy="50" r="4" fill="#fffcef"/>
- </g><path d="M140 47Q145 21 171 20Q169 46 140 47M153 56Q171 34 182 57Q170 70 153 56" fill="#339670" stroke="#317866" stroke-width="2"/>${flower(143,49,26)}${flower(167,72,12)}`
+ case 'laurentide':return `<g stroke-linejoin="round" stroke-linecap="round">
+ <g transform="rotate(-12 110 46)" stroke="#ae4e40" stroke-width="2.8">
+  <path d="M75 47L79 25Q81 9 107 9Q135 7 140 23L146 46Z" fill="#ffcc47"/>
+  <path d="M84 27Q87 14 106 15" stroke="#fff4b0" stroke-width="4" fill="none"/>
+  <path d="M78 32Q110 27 142 32L145 44H75Z" fill="#ef5374" stroke-width="2.2"/>
+  <path d="M77 36L100 34" stroke="#ff9b94" stroke-width="2.7"/>
+  <path d="M52 44Q104 33 166 44C182 48 176 61 162 59Q109 51 56 60C40 63 36 48 52 44Z" fill="#ffb238"/>
+  <path d="M47 52Q50 44 108 43M115 43L131 44" fill="none" stroke="#fff3ac" stroke-width="3.6"/>
+  <path d="M134 20L140 31L151 35L141 41L136 52L129 41L117 37L128 31Z" fill="#54e5d3" stroke="#206e85" stroke-width="2.4"/>
+  <path d="M134 28L131 34L126 36" stroke="#e9fff8" stroke-width="2.6"/>
+ </g>
+ <g stroke="#206e85" stroke-width="2.65">
+  <path d="M133 79Q160 48 182 66L171 71L175 83Q156 74 134 88Z" fill="#24c3bb"/>
+  <path d="M133 78Q164 76 176 107L160 103L154 113Q152 96 132 88Z" fill="#50dec9"/>
+  <path d="M79 69Q106 78 132 68Q141 67 141 80Q125 97 108 102Q89 92 77 79Q74 73 79 69Z" fill="#28c4bf"/>
+  <path d="M82 76Q106 84 127 75M149 72L160 67" stroke="#abfff1" stroke-width="3.3"/>
+  <path d="M85 84Q104 91 119 83L108 92Z" fill="#fffdf3" stroke="none"/>
+  <path d="M127 72Q133 64 142 70Q149 76 143 84Q137 92 129 86Q123 81 127 72" fill="#75efe0"/>
+ </g>
+ </g>`
  case 'nordic':return `<path d="M77 46Q73 8 113 12Q143 11 147 46Z" fill="#187caa" stroke="#1b617b" stroke-width="3"/>
  <path d="M90 39Q90 20 106 15M107 42L111 14M128 42Q128 23 117 15" stroke="#7ee8e3" stroke-width="4" fill="none"/>
  <path d="M76 37Q110 30 146 37Q155 38 153 51Q151 59 141 56Q111 52 79 57Q68 57 68 47Q67 38 76 37" fill="#f3ffff" stroke="#23668e" stroke-width="3"/>
@@ -64,17 +74,50 @@ function garnish(kind){
  <g transform="translate(78 61) rotate(12)" stroke="#276fbd" stroke-width="2"><path d="M0 10Q-3 54-41 47L-34 34L-40 24Q-19 34-12 5" fill="#3baae8"/><path d="M-33 28L-29 45M-25 29L-20 43" stroke="white" stroke-width="4"/></g>
  <path d="M83 67Q110 74 138 64Q145 64 146 75Q146 85 134 86Q104 93 79 84Q70 79 75 69Z" fill="#4aabf2" stroke="#24659c" stroke-width="2.6"/>
  <path d="M91 72L89 84M99 73L97 85M129 72L131 84" stroke="white" stroke-width="4"/>`
- case 'espresso':return `<g stroke="#376959" stroke-linecap="round" fill="none" stroke-width="4">
- <path d="M134 48Q134 28 148 11Q147 34 166 53"/>
- <path d="M148 11Q126 4 113 23Q137 30 148 11" fill="#61cc84" stroke-width="2.6"/>
- <path d="M144 13L123 20" stroke-width="1.5"/></g>
- <g transform="translate(165 52) rotate(-15) scale(.93)">${fruit}</g><g transform="translate(136 47) rotate(15)">${fruit}</g>`
- case 'tethys':return `<g transform="translate(66 27) rotate(-27)">
- <rect width="44" height="41" rx="4" fill="#703527" stroke="#5d2d2b" stroke-width="3"/>
- ${[3,23].flatMap(x=>[3,22].map(y=>`<g transform="translate(${x} ${y})"><rect width="17" height="16" rx="3" fill="#af6044"/><path d="M3 13V3H14" fill="none" stroke="#df9561" stroke-width="2.5"/></g>`)).join('')}</g>
- <path d="M89 49Q84 39 96 34Q94 26 107 23Q119 20 114 10Q136 14 135 28Q149 29 147 39Q160 45 150 56Q145 62 132 57Q120 62 118 68Q106 77 102 62Q85 63 89 49" stroke="#894329" stroke-width="2.7" fill="#fff3cd"/>
- <path d="M95 50Q122 55 146 39M99 34Q122 40 136 28" stroke="#e8b673" stroke-width="3" fill="none" stroke-linecap="round"/>
- <path d="M113 46l6-3M128 22l1 5M132 50l6-3" stroke="#a75b35" stroke-width="3" stroke-linecap="round"/>`
+ case 'espresso':return `<g stroke-linejoin="round" stroke-linecap="round">
+ <g stroke="#432575" stroke-width="3">
+  <path d="M70 56C60 4 103 5 118 7Q158 10 154 62L141 60Q143 20 117 20Q80 16 82 56Z" fill="#8655ed"/>
+  <path d="M74 34Q79 7 116 11" stroke="#f8caff" stroke-width="3.8"/>
+  <path d="M136 22Q146 29 147 47" stroke="#b48bff" stroke-width="3.2"/>
+  <rect x="74" y="46" width="15" height="38" rx="7.5" fill="#48226a" transform="rotate(-7 81 65)"/>
+  <rect x="131" y="46" width="15" height="38" rx="7.5" fill="#48226a" transform="rotate(7 138 65)"/>
+  <g transform="rotate(-8 64 64)">
+   <rect x="46" y="39" width="33" height="50" rx="14" fill="#7243d7"/>
+   <rect x="51" y="43" width="23" height="39" rx="10" stroke="none" fill="#ad7aff"/>
+   <path d="M56 50Q59 45 67 47" stroke="#fce8ff" stroke-width="3"/>
+   <path d="M42 62L55 52L55 76L42 70Q36 66 42 62" fill="#ed69be"/>
+   <path d="M65 47L50 68H61L56 83L76 59H65L72 47Z" fill="#ffe857" stroke-width="2"/>
+  </g>
+  <g transform="rotate(8 155 63)">
+   <rect x="146" y="43" width="25" height="44" rx="11" fill="#8355eb"/>
+   <path d="M154 49Q163 46 164 56V64" stroke="#e4b7ff" stroke-width="3"/>
+   <path d="M170 55Q183 55 180 72Q179 77 170 77Z" fill="#f35bb1"/>
+  </g>
+ </g>
+ <path d="M83 76Q112 82 137 76Q143 75 144 87Q146 98 111 100Q76 97 76 88Q77 76 83 76" fill="#774ce3" stroke="#45226f" stroke-width="2.7"/>
+ <path d="M83 84Q109 91 138 84" stroke="#f4b4ff" stroke-width="3.5"/>
+ <path d="M99 77L115 77L108 87H119L101 107L105 93H96Z" fill="#ffea62" stroke="#56256e" stroke-width="2.2"/>
+ <path d="M32 36L41 49M21 57L35 60M182 46L193 40" stroke="#fff" stroke-width="4"/>
+ </g>`
+ case 'tethys':return `<g stroke-linejoin="round" stroke-linecap="round">
+ <g stroke="#443575" stroke-width="2.8">
+  <path d="M75 48C71 14 92 9 118 9Q157 5 173 45Q155 35 141 35L143 51Z" fill="#8061d5"/>
+  <path d="M135 21Q160 25 171 43Q153 36 142 37L138 29" fill="#553aa5" stroke-width="2.4"/>
+  <path d="M84 30Q89 16 111 15" stroke="#c6a9ff" stroke-width="3.6"/>
+  <path d="M73 40Q108 32 143 44Q152 47 148 58Q146 65 134 61Q102 53 73 59Q63 61 63 51Q63 42 73 40" fill="#e1d5ff"/>
+  <path d="M69 51Q69 44 94 44" stroke="#fff9ff" stroke-width="4"/>
+  <path d="M124 15Q110 23 122 32Q130 37 137 30Q132 42 119 39Q105 36 109 23Q113 14 124 15" fill="#ffe384" stroke-width="1.6"/>
+  <path d="M172 42L175 57" stroke="#6b4bb8" stroke-width="3.5"/>
+  <path d="M175 47L180 56L191 57L184 65L186 76L175 71L165 76L166 65L159 57L170 56Z" fill="#ffd46a" stroke="#a75433" stroke-width="2.3"/>
+  <path d="M175 54L173 60L168 60" stroke="#fff6b8" stroke-width="2.6"/>
+ </g>
+ ${sparkle(101,28,5)}${sparkle(141,18,4,'#ffec93')}
+ <g stroke="#443575" stroke-width="2.7">
+  <path d="M80 68Q106 81 140 70C151 66 158 85 146 92Q122 105 93 98Q63 94 71 80Z" fill="#956cd9"/>
+  <path d="M81 64Q91 62 117 74Q136 81 145 79Q153 80 152 89Q150 103 123 99Q83 94 73 82Q67 70 81 64Z" fill="#ad8bec"/>
+  <path d="M79 72Q84 67 103 76M110 79L119 82" stroke="#ead5ff" stroke-width="3.6"/>
+  <path d="M80 84L84 77L88 84L96 87L88 91L84 99L80 91L72 87Z" fill="#ffe594" stroke-width="2.2"/>
+ </g></g>`
  default:return sparkle(142,42,15,'#fece50')
  }
 }
@@ -130,7 +173,7 @@ export function flask(info,small=false){
  <rect x="75" y="41" width="70" height="18" rx="8" fill="${fill('glass')}"/>
  </g>
  <path d="M84 48H126M99 24h18" stroke="white" opacity=".75" stroke-width="4" stroke-linecap="round"/>
- ${garnish(kind)}
+ ${outfit(kind)}
  ${face(kind)}
  ${sparkle(139,174,6,glow)}${sparkle(98,109,5)}
  </g></svg>

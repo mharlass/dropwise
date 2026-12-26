@@ -22,7 +22,7 @@ button svg,.icon,.gem{flex-shrink:0;vertical-align:middle}
 input,textarea{outline:none;border:0;background:none;width:100%;padding:0}
 textarea{resize:vertical}
 #header{background:#fff;border-bottom:1px solid var(--edge)}
-.topbar,main,footer{width:min(calc(100% - 104px),var(--max));margin:0 auto}
+.topbar,.creator-inner,main,footer{width:min(calc(100% - 104px),var(--max));margin:0 auto}
 .topbar{height:78px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .brand{font-size:1.72rem;display:inline-flex;align-items:center;gap:7px;letter-spacing:-.057em;font-weight:700;color:var(--ink)}
 .brand img{transition:transform .35s cubic-bezier(.16,.88,.57,1.58)}
@@ -256,7 +256,7 @@ dialog::backdrop{background:#10245160;backdrop-filter:blur(4px)}
 
 @media(max-width:1120px){
  :root{--pad:22px}
- .topbar,main,footer{width:calc(100% - 64px)}
+ .topbar,.creator-inner,main,footer{width:calc(100% - 64px)}
  .topbar{gap:18px}
  nav{gap:19px}
  .calculator-grid{gap:18px}
@@ -267,7 +267,7 @@ dialog::backdrop{background:#10245160;backdrop-filter:blur(4px)}
  .fields{column-gap:13px}
 }
 @media(max-width:960px){
- .topbar,main,footer{width:calc(100% - 40px)}
+ .topbar,.creator-inner,main,footer{width:calc(100% - 40px)}
  nav .icon{display:none}
  .brand{font-size:1.55rem}
  .brand img{width:35px}
@@ -301,7 +301,7 @@ dialog::backdrop{background:#10245160;backdrop-filter:blur(4px)}
  nav a{flex:1;flex-direction:column;justify-content:center;gap:5px;font-size:.827rem}
  nav a[aria-current]:after{top:0;bottom:auto;left:20%;right:20%}
  .calculator-grid{grid-template-columns:minmax(0,1fr);gap:18px}
- main,footer{max-width:630px}
+ .creator-inner,main,footer{max-width:630px}
  .shelf-list,.guide{grid-template-columns:minmax(0,1fr)}
  .guide aside{position:static;grid-template-columns:1fr 1fr}
  .controls,.weights,.summary{padding-left:var(--pad);padding-right:var(--pad)}
@@ -330,7 +330,7 @@ dialog::backdrop{background:#10245160;backdrop-filter:blur(4px)}
 }
 @media(max-width:580px){
  :root{--pad:17px;--radius:17px}
- .topbar,main,footer{width:calc(100% - 28px)}
+ .topbar,.creator-inner,main,footer{width:calc(100% - 28px)}
  .topbar{height:62px;gap:8px}
  .brand{font-size:1.405rem;gap:4px}
  .brand img{width:32px}
