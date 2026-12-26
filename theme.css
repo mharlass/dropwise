@@ -267,7 +267,8 @@
 }
 .flask-button.mini{grid-area:auto;align-self:start;margin:5px 3px 4px 5px;width:78px}
 .flask-art{overflow:visible;width:100%;height:auto;transform:rotate(5deg);filter:drop-shadow(0 8px 7px #55263c14);transition:transform .28s}
-[data-flavor=nordic] .flask-art,[data-flavor=tethys] .flask-art{transform:rotate(-5deg)}
+[data-flavor=laurentide] .flask-art,[data-flavor=tethys] .flask-art{transform:rotate(-4deg)}
+[data-flavor=nordic] .flask-art{transform:none}
 .flask-button:hover .flask-art,.flask-button:focus-visible .flask-art{transform:rotate(0) scale(1.05)}
 .flask-button .mascot,.flask-button .star-ring,.flask-button .character-shadow,.flask-button .eyes,.flask-button .liquid{transform-origin:center;transform-box:fill-box}
 .flask-button .mascot{transform-origin:50% 88%}

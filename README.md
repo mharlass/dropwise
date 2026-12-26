@@ -25,7 +25,7 @@ Under **Bottle**, enter **Distilled water** or tap the pencil beside **Finished 
 ## From bottle to cup
 
 1. **Bottle** — Set the water or finished weight. Use **Calibrate** if you’ve measured your dropper. Settings you edit carry over when you browse presets. **Reset** restores the selected recipe’s defaults.
-2. **Recipe** — Tap the name in the colored banner to choose from 16 presets. Four Round 2 DIY blends use Epsom salt, four use anhydrous magnesium sulfate and eight come from the original collection. The Round 2 flasks show tasting notes and suggested drinks. Set up **My minerals** to check what’s missing.
+2. **Recipe** — Tap the name in the colored banner to choose from 16 presets. Four Round 2 DIY blends use Epsom salt, four use anhydrous magnesium sulfate and eight come from the original collection. The Round 2 recipes include tasting notes and suggested drinks. Tap a dropper bottle in the banner or recipe list to animate it. Set up **My minerals** to check what’s missing.
 3. **Mineral weights** — Tick off each ingredient or choose **Start mixing**. The large weight is for one ingredient. Use the running total if you tared only the empty bottle.
 4. **Drink impact** — Choose the base water, enter the volume you’re drinking and adjust the drops. The hardness (GH) and alkalinity (KH) include your water. **Ion breakdown** shows what the concentrate adds. **Send to mixer** lets you compare two drinks.
 
@@ -74,7 +74,7 @@ Run `python3 package-source.py` after edits to refresh the optional source archi
 | `model.js` | Mass solver, per-drop and drink calculations, v2 strings, form swaps |
 | `recipes.js` | All 16 built-in recipe codes |
 | `preferences.js` | Saved settings, defaults and compatibility with older data |
-| `flasks.js` | Recipe pairings, inline flask characters and five randomized reactions |
+| `flasks.js` | Recipe pairings, inline dropper bottle characters and five randomized reactions |
 | `guide.js` | Standalone in-app documentation |
 | `styles.css`, `theme.css`, `art.js`, SVGs, `fonts/` | Layout, themes, icons, graphics and fonts |
 | `tests/` | Workbook fixtures, reference formula reader, regression tests and audit |

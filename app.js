@@ -3,7 +3,7 @@ import {standard,ions,symbols,waterIons,defaultWater,compounds,fieldNames,ratioT
 import {icon,gem,waves} from './art.js'
 import {readData,validPrefs,customRecipe,defaultPrefs} from './preferences.js'
 import {guide} from './guide.js?v=20261226d'
-import {identity,flask,animateFlask} from './flasks.js?v=20261226c'
+import {identity,flask,animateFlask} from './flasks.js?v=20261226e'
 
 const $=s=>document.querySelector(s)
 const main=$('#main'), dlg=$('#modal'), copy=x=>JSON.parse(JSON.stringify(x))
