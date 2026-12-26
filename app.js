@@ -2,7 +2,8 @@
 import {standard,ions,symbols,waterIons,defaultWater,compounds,fieldNames,ratioText as ratio,doseWeight,alternatives,switchForm,positive,nonnegative,sum,keyName,validName,validConstants,validRecipe,parseConfig,config,presets,calc,validWater,baseWater,drink} from './model.js'
 import {icon,gem,waves} from './art.js'
 import {readData,validPrefs,customRecipe,defaultPrefs} from './preferences.js'
-import {guide} from './guide.js?v=20261226'
+import {guide} from './guide.js?v=20261226b'
+import {identity,flask,animateFlask} from './flasks.js?v=20261226b'
 
 const $=s=>document.querySelector(s)
 const main=$('#main'), dlg=$('#modal'), copy=x=>JSON.parse(JSON.stringify(x))
@@ -59,11 +60,15 @@ try{
  const saved=localStorage.getItem(storeKey)
  if(saved){const loaded=readData(saved);loaded.prefs??=copy(defaultPrefs);if(goodData(loaded))data=loaded;else storageWarning()}
 }catch{storageWarning()}
+const validSample=q=>q&&positive(q.volume)&&nonnegative(q.drops)
+if(!validSample(data.sample))data.sample={volume:data.current.volume,drops:1}
+if(!data.bottle||typeof data.bottle!=='object'||Array.isArray(data.bottle))data.bottle={}
 let lastValid = copy(data)
 function persist(){
  try{
   // A partially typed number on one screen must not prevent saves on another.
   const snapshot={...data}
+  if(!validSample(snapshot.sample))snapshot.sample=lastValid.sample
   if(!validRecipe(snapshot.current))snapshot.current=lastValid.current
   if(!validMixer(snapshot.mixer))snapshot.mixer=lastValid.mixer
   if(!goodData(snapshot))return false
@@ -107,12 +112,7 @@ function header(){
  const dark=syncTheme()
  $('#header').innerHTML=`<div class="topbar"><a class="brand" href="#calculator"><img src="drop.svg" alt="" width="39" height="41">Dropwise</a>
  <nav>${nav.map(([key,sym,title])=>`<a href="#${key}" ${page===key?'aria-current="page"':''}>${icon(sym,19)}${title}</a>`).join('')}</nav>
- <div class="actions"><a class="shelf-btn${page==='minerals'?' active':''}" href="#minerals" aria-label="My minerals">${icon('box',19)}<span>My minerals</span></a>${ib('theme',dark?'sun':'moon',dark?'Switch to light mode':'Switch to dark mode','theme-toggle')}${ib('settings','settings','Settings','settings')}</div></div>
- <a class="creator" href="#guide/credits">
-   ${gem(1,'teal')}
-   <span>Original concentrate recipes and spreadsheet by <strong>Collin Arneson</strong><span class="adaptation">Adapted for the web as Dropwise</span></span>
-   <span class="creator-link">Sources ${icon('right',16)}</span>
- </a>`
+ <div class="actions"><a class="shelf-btn${page==='minerals'?' active':''}" href="#minerals" aria-label="My minerals">${icon('box',19)}<span>My minerals</span></a>${ib('theme',dark?'sun':'moon',dark?'Switch to light mode':'Switch to dark mode','theme-toggle')}${ib('settings','settings','Settings','settings')}</div></div>`
 }
 function goto(to){
  if(dlg.open)close()
@@ -121,6 +121,7 @@ function goto(to){
 function render(scroll=false){
  if(dlg.open)close()
  if(!validRecipe(data.current))data.current=copy(lastValid.current)
+ if(!validSample(data.sample))data.sample=copy(lastValid.sample)
  if(!validMixer(data.mixer))data.mixer=copy(lastValid.mixer)
  page=location.hash.slice(1).split('/')[0]||'calculator'
  if(!['calculator','mixer','profiles','guide','minerals'].includes(page))page='calculator'
@@ -137,43 +138,64 @@ function render(scroll=false){
 window.addEventListener('hashchange',()=>render(true))
 const saveButton=(kind='recipe')=>btn('save:'+kind,icon('save',18)+'Save profile','btn primary')
 const importBtn=()=>btn('import',icon('upload',18)+'Import','btn secondary')
+const blockTitle=(n,title,actions='')=>`<div class="line block-title"><h2><span class="step-index">${n}</span>${title}</h2><div class="actions">${actions}</div></div>`
+const tasteLine=info=>`<div class="flavor">${info.taste}</div><div class="pairing">${icon('cup',17)}<span>${info.index<0?info.pair:'Best for '+info.pair[0].toLowerCase()+info.pair.slice(1)}</span></div>`
 function calculator(){
- const r=data.current
+ if(!validSample(data.sample))data.sample=copy(lastValid.sample)
+ const r=data.current,f=identity(r)
  main.innerHTML=sectionTitle('Concentrate calculator',importBtn()+saveButton())+`
- <div class="calculator-grid">
-  <article class="card controls">
-   <section>
-    ${heading('flask','Recipe',btn('new',icon('plus',17)+'New recipe','text-btn'))}
-    <div class="pick-line">${btn('pick',`<span class="flask-tile">${icon('flask',22)}</span><b>${safe(r.name)}</b>${icon('down')}`,'recipe-select','aria-haspopup="dialog"')}${btn('edit',icon('edit',17)+'Edit','btn secondary','aria-label="Edit recipe and minerals"')}</div>
-    ${data.shelf?`<div class="inventory-line"><a href="#minerals">${missing(r).length?'Missing '+missing(r).map(x=>x.formula).join(', '):icon('check',16)+'All ingredients on hand'}</a></div>`:''}
-   </section>
-   <section>
-    ${heading('scale','Bottle size',btn('reset',icon('reset',16)+'Reset','text-btn muted'))}
-    <div class="fields">
-     ${field('Distilled water','r.water',fmt(r.water,data.prefs.digits),'g')}
-     <div class="field"><span>Finished mix</span>
-      ${btn('resize','<span id="finished"></span> '+icon('edit',16),'input resize','aria-label="Set finished weight" aria-haspopup="dialog"')}
-     </div>
+ <div class="workspace">
+  <article class="card panel bottle-panel">
+   ${blockTitle(1,'Bottle',btn('calibrate',icon('pipette',17)+'Calibrate','text-btn')+btn('reset',icon('reset',16)+'Reset','text-btn muted','title="Restore the original recipe and bottle settings"'))}
+   <div class="fields">
+    ${field('Distilled water','r.water',fmt(r.water,data.prefs.digits),'g')}
+    <div class="field"><span>Finished mix</span>
+     ${btn('resize','<span id="finished"></span> '+icon('edit',16),'input resize','aria-label="Set finished weight" aria-haspopup="dialog"')}
     </div>
-    <p class="hint">Add the water once. The total includes it. <a href="#guide/bottle">Why two weights?</a></p>
-   </section>
-   <section>
-    ${heading('cup','Drink strength')}
-    <div class="fields">
-     ${field('Reference cup','r.volume',r.volume,'mL')}${field('Target per drop','r.target',fmt(r.target,10),'ppm')}
-     ${field('Second cup','r.alt',r.alt,'mL')}
-     <div class="field"><span>Per measured drop</span><output class="yield" id="yield"></output></div>
-    </div>
-    <p class="hint">Both volumes are drink sizes. Only the reference cup changes the recipe. <a href="#guide/cups">How it works</a></p>
-   </section>
-   <section>
-    ${heading('pipette','Dropper',btn('calibrate',icon('scale',17)+'Calibrate','text-btn'))}
-    <div class="fields">${field('Nominal mass','r.nominal',fmt(r.nominal,8),'g/drop')}${field('Measured mass','r.measured',fmt(r.measured,8),'g/drop')}</div>
-   </section>
+    ${field('Nominal drop','r.nominal',fmt(r.nominal,8),'g/drop')}${field('Measured drop','r.measured',fmt(r.measured,8),'g/drop')}
+   </div>
+   <div class="bottle-tools">
+    <a class="explainer" href="#guide/bottle">${icon('info',15)}Why two weights?</a>
+    ${btn('set-ppm',icon('sliders',16)+'Bottle strength','text-btn','aria-haspopup="dialog"')}
+   </div>
   </article>
-  <article class="card output" id="output"></article>
- </div>
- <div id="insights"></div>`
+  <article class="card panel recipe-panel" data-flavor="${f.kind}">
+   <div class="recipe-waves" aria-hidden="true">${waves()}</div>
+   <div class="recipe-details">
+    ${blockTitle(2,'Recipe',`<span class="recipe-edition">${f.group}</span>`)}
+    ${btn('pick',`<b>${safe(r.name)}</b>${icon('down',21)}`,'hero-select','aria-haspopup="dialog" title="Choose a recipe"')}
+    ${tasteLine(f)}
+   </div>
+   ${flask(f)}
+   <div class="finished-card" aria-live="polite">
+    <span>Finished concentrate</span>
+    <div id="totals"></div>
+   </div>
+   <div class="recipe-actions">
+    ${btn('edit',icon('edit',16)+'Edit recipe','hero-link','aria-label="Edit recipe and minerals"')}
+    ${btn('new',icon('plus',17)+'New recipe','hero-link')}
+    ${btn('copy-config',icon('copy',16)+'Recipe code','hero-link')}
+   </div>
+  </article>
+  <article class="card panel weight-panel" id="weigh-out">
+   ${blockTitle(3,'Mineral weights',selections([['g','g'],['mg','mg']],data.unit,'unit')+ib('copy-list','copy','Copy weights'))}
+   ${data.shelf?`<div class="inventory-line"><a href="#minerals">${missing(r).length?'Missing '+missing(r).map(x=>x.formula).join(', '):icon('check',16)+'All ingredients on hand'}</a></div>`:''}
+   <div id="output"></div>
+  </article>
+  <article class="card panel impact-panel">
+   ${blockTitle(4,'Drink impact',btn('water',icon('water',17)+modeName[data.mixer.water.mode]+icon('down',15),'text-btn water-choice','aria-label="Choose base water for drinks"'))}
+   <div class="impact-row">
+    <div class="fields drink-fields">
+     ${field('Drink volume','sample.volume',data.sample.volume,'mL')}
+     <div class="field"><span>Drops</span><div class="stepper">
+      ${ib('sample-minus','minus','Subtract a drop')}<input type="text" inputmode="decimal" autocomplete="off" aria-label="Drops" value="${data.sample.drops}" data-key="sample.drops">${ib('sample-plus','plus','Add a drop')}
+     </div></div>
+    </div>
+    <div id="impact-metrics" aria-live="polite"></div>
+   </div>
+   <div id="insights"></div>
+  </article>
+ </div>`
  updateBatch()
 }
 function itemsOf(b){return [{i:-1,name:'Distilled water',formula:'H₂O',g:data.current.water},...b.list]}
@@ -188,52 +210,74 @@ function updateBatch(){
  let b
  try{b=calc(r,data.settings)}
  catch(e){
-  $('#output').innerHTML=`<div class="empty"><img src="drop.svg" width="56" alt=""><h2>Check the batch settings</h2><p>${safe(e.message)}</p></div>`
+  $('#output').innerHTML=notice(e.message)
   $('#finished').textContent='—'
   $('[data-action="resize"]').disabled=true
-  $('#yield').textContent='—'
+  $('#totals').textContent='Check bottle settings'
+  $('#impact-metrics').textContent='Check bottle settings'
   $('#insights').innerHTML='';return
  }
  const list=itemsOf(b)
- const alt=b.altTarget*b.correction
+ const over=b.list.filter(c=>c.over)
  $('#finished').textContent=weight(b.total,'g')
  $('[data-action="resize"]').disabled=false
- $('#yield').innerHTML=`${icon('drop',17)}<strong>${fmt(alt,4)} ppm</strong>`
- $('#output').innerHTML=`<div class="summary" id="totals">${waves()}<img class="bottle" src="bottle.svg" alt="">
-  <div class="summary-data" aria-live="polite"><span>Finished concentrate</span><strong>${fmt(b.total,data.prefs.digits,true)} <em>g</em></strong>
-   <div class="breakdown"><span>${grams(r.water)} distilled water</span><span>+ ${weight(b.added,'g')} ${additions(b)}</span></div>
-   ${btn('jump:weigh-out',icon('list',15)+'View weights','text-btn jump-weights')}</div>
- </div>
- <div class="weights" id="weigh-out">
- ${heading('list','Weigh out',`<div class="actions">${selections([['g','g'],['mg','mg']],data.unit,'unit')}${ib('copy-list','copy','Copy weights')}</div>`)}
- <div class="ingredients">${list.map(itemRow).join('')}</div>
- ${b.list.some(c=>c.over&&!c.slurry)?notice('Above the solubility limit for '+b.list.filter(c=>c.over&&!c.slurry).map(c=>c.formula).join(', ')+'. Check the values below.'):''}
- <div class="weigh-actions">${btn(checked.size===list.length?'clear-steps':'weigh',checked.size===list.length?icon('check',18)+'Batch complete · Reset':icon('scale',19)+(checked.size?`Continue mixing (${checked.size}/${list.length})`:'Start mixing'),'btn mix-btn')}${btn('use',icon('cup',18)+'Use in drink','btn secondary')}</div>
- </div>`
- $('#insights').innerHTML=batchResults(b,r)
+ $('#totals').innerHTML=`<strong>${fmt(b.total,data.prefs.digits,true)} <em>g</em></strong>
+   <div class="mass-parts"><span>${grams(r.water)} water</span><span>+ ${weight(b.added,'g')} ${additions(b)}</span></div>`
+ const keep=$('#solubility details')?.open
+ $('#output').innerHTML=`
+  <div class="ingredients" style="--row-count:${Math.ceil(list.length/2)}">${list.map(itemRow).join('')}</div>
+  ${over.some(c=>!c.slurry)?notice('Above the solubility limit for '+over.filter(c=>!c.slurry).map(c=>c.formula).join(', ')+'. Check the values below.'):''}
+  <div class="weight-actions">
+   ${btn(checked.size===list.length?'clear-steps':'weigh',checked.size===list.length?icon('check',18)+'Batch complete · Reset':icon('scale',18)+(checked.size?`Continue mixing (${checked.size}/${list.length})`:'Start mixing'),'btn primary')}
+   <span class="weigh-count">${checked.size} of ${list.length} weighed</span>
+   <div id="solubility">
+    ${detail('Solubility',`<div class="table-wrap"><table><thead><tr><th>Mineral</th><th>Dry g/L</th><th>Limit g/L</th><th>Status</th></tr></thead><tbody>${b.list.map(c=>`<tr><th>${c.formula}</th><td>${fmt(c.gpl,4)}</td><td>${c.limit??'—'}</td><td class="${c.over?'warning':''}">${c.limit==null?'No limit listed':c.over?(c.slurry?'Slurry · above limit':'Above limit'):'Within limit'}</td></tr>`).join('')}</tbody></table></div><p class="caption">Per liter of added water. Dry and stock forms of the same compound count together.</p>`,over.length?`<span class="badge amber">${over.length} above limit</span>`:'')}
+   </div>
+  </div>`
+ if(keep)$('#solubility details').open=true
+ updateImpact(b)
 }
-function batchResults(b,r){
- const sample=v=>drink([{batch:b,drops:1}],v,ions.map(()=>0),data.settings),a=sample(r.volume),z=sample(r.alt)
- const warns=b.list.filter(c=>c.over)
- return `<article class="card details-box">
- ${heading('chart','Per-drop impact',`<div class="actions">${btn('copy-config',icon('copy',16)+'Recipe code','text-btn')}</div>`)}
- <div class="metrics">
- ${[[`GH at ${fmt(r.volume)} mL`,fmt(a.gh,2),'ppm'],[`KH at ${fmt(r.volume)} mL`,fmt(a.kh,2),'ppm'],[btn('set-ppm','Unit concentration '+icon('edit',14),'text-btn stock-change','aria-label="Set unit concentration in ppm"'),fmt(b.concentration,2),'ppm'],['Measured / nominal',fmt(b.correction*100,2),'%']].map(([l,n,u])=>`<div><span>${l}</span><b>${n} <small>${u}</small></b></div>`).join('')}
- </div>
- <div class="caption">GH, KH and unit concentration in ppm as CaCO₃${data.settings.adjusted?' · Adjusted ions':''}</div>
- ${detail('Ion breakdown',`<div class="table-wrap"><table><thead><tr><th>Ion</th><th>Ratio</th><th>mg/drop</th><th>${fmt(r.volume)} mL<br>ppm</th><th>${fmt(r.volume)} mL<br>as CaCO₃</th><th>${fmt(r.alt)} mL<br>ppm</th><th>${fmt(r.alt)} mL<br>as CaCO₃</th></tr></thead><tbody>${['GH','KH'].map((l,i)=>`<tr><th>${l}</th><td>${fmt(b.sums[i],5)}</td><td>—</td><td>—</td><td>${fmt(i?a.kh:a.gh,4)}</td><td>—</td><td>${fmt(i?z.kh:z.gh,4)}</td></tr>`).join('')}${ionRows([b.perDrop],(l,i)=>`<tr><th>${symbols[i]}</th><td>${fmt(b.units[i],6)}</td><td>${fmt(b.perDrop[i],6)}</td><td>${fmt(a.raw[i],5)}</td><td>${fmt(a.eq[i],5)}</td><td>${fmt(z.raw[i],5)}</td><td>${fmt(z.eq[i],5)}</td></tr>`)}</tbody></table></div>
- ${ionNote(a,z)}<p class="caption">Other ratio sum ${fmt(b.sums[2],6)} · ${fmt(b.dropMol*1e6,5)} µmol/drop nominal · ${fmt(b.batchMol*1000,5)} mmol/batch</p>
- <p class="caption">Nominal strength at ${fmt(r.alt)} mL is ${fmt(b.altTarget,6)} ppm/drop. Measured strength at ${fmt(r.volume)} mL is ${fmt(r.target*b.correction,6)} ppm/drop.</p>`)}
- ${detail('Solubility',`<div class="table-wrap"><table><thead><tr><th>Mineral</th><th>Dry g/L</th><th>Limit g/L</th><th>Status</th></tr></thead><tbody>${b.list.map(c=>`<tr><th>${c.formula}</th><td>${fmt(c.gpl,4)}</td><td>${c.limit??'—'}</td><td class="${c.over?'warning':''}">${c.limit==null?'No limit listed':c.over?(c.slurry?'Slurry · above limit':'Above limit'):'Within limit'}</td></tr>`).join('')}</tbody></table></div><p class="caption">Per liter of added water. Dry and stock forms of the same compound count together.</p>`,warns.length?`<span class="badge amber">${warns.length} above limit</span>`:'')}
- </article>`
+// The recipe's volume and target define its concentration. Only sample.volume
+// controls dilution in the drink preview. This never updates the weighing list.
+function updateImpact(batch){
+ const {volume,drops}=data.sample,r=data.current
+ const output=$('#impact-metrics'),insights=$('#insights')
+ let b,a,base,increment
+ try{
+  b=batch||calc(r,data.settings)
+  if(!validSample(data.sample))throw Error('Use a positive volume and zero or more drops.')
+  base=baseWater(data.mixer.water)
+  a=drink([{batch:b,drops}],volume,base.water,data.settings)
+  increment=drink([{batch:b,drops}],volume,ions.map(()=>0),data.settings)
+ }catch(e){output.innerHTML=notice(e.message);insights.innerHTML='';return}
+ const kept=insights.querySelector('details')?.open
+ const perUnit=r.target*r.volume/volume*b.correction
+ const metric=(t,n,s)=>`<div><span>${t}</span><strong>${fmt(n,2)} <small>${s}</small></strong></div>`
+ output.innerHTML=metric('Hardness · GH',a.gh,'ppm')+metric('Alkalinity · KH',a.kh,'ppm')
+ const dose=doseWeight(r,drops)
+ insights.innerHTML=`
+ <div class="impact-foot"><div><b>${fmt(dose,6)} g concentrate</b> in ${fmt(volume,5)} mL
+ <small>GH and KH include base water · ppm as CaCO₃${data.settings.adjusted?' · Adjusted':''} · <a href="#guide/cups">How dilution works</a></small></div>
+ ${btn('use',icon('cup',17)+'Send to mixer','btn mix-btn')}</div>
+ ${a.raw[7]>50?notice('Estimated nitrate exceeds 50 mg/L. Check your base water, stock strength and dose.'):''}
+ ${detail('Ion breakdown',`<p class="caption">This dose adds ${fmt(increment.gh,4)} ppm GH and ${fmt(increment.kh,4)} ppm KH as CaCO₃. The totals include the base water.</p>
+ <div class="table-wrap"><table><thead><tr><th>Ion</th><th>Ratio</th><th>mg/drop</th><th>mg added</th><th>Total ppm</th><th>As CaCO₃</th></tr></thead><tbody>
+ ${['GH','KH'].map((l,i)=>`<tr><th>${l}</th><td>${fmt(b.sums[i],5)}</td><td>—</td><td>—</td><td>—</td><td>${fmt(i?a.kh:a.gh,4)}</td></tr>`).join('')}
+ ${ionRows([a.raw,b.perDrop],(l,i)=>`<tr><th>${symbols[i]}</th><td>${fmt(b.units[i],6)}</td><td>${fmt(b.perDrop[i],6)}</td><td>${fmt(a.mg[i],6)}</td><td>${fmt(a.raw[i],5)}</td><td>${fmt(a.eq[i],5)}</td></tr>`)}
+ </tbody></table></div>${ionNote(a)}
+ <p class="caption">One measured drop in ${fmt(volume,5)} mL delivers ${fmt(perUnit,5)} ppm per ratio unit as CaCO₃. A nominal drop delivers ${fmt(b.concentration*r.nominal/volume,5)} ppm per unit. Measured mass is ${fmt(b.correction*100,3)}% of nominal.</p>
+ <p class="caption">Unit concentration ${fmt(b.concentration,4)} ppm as CaCO₃ · Other ratio sum ${fmt(b.sums[2],6)} · ${fmt(b.dropMol*1e6,5)} µmol/drop nominal · ${fmt(b.batchMol*1000,5)} mmol/batch</p>`)}
+ `
+ if(kept)insights.querySelector('details').open=true
 }
 function detail(title,body,extra=''){return `<details><summary>${title}${extra}${icon('down',18)}</summary><div class="detail-body">${body}</div></details>`}
 function ionNote(a,b){
+ const two=!!b;b??=a
  const cl=a.raw[4]||b.raw[4],cit=a.raw[10]||b.raw[10],mal=a.raw[9]||b.raw[9]
  if(data.settings.adjusted)return `<p class="caption model-note">Adjusted ion estimates · <a href="#guide/math">Calculation notes</a></p>`
  if(!cl&&!cit&&!mal)return ''
  const affected=[cl?'chloride':'',cit?'citrate metals':'',mal?'malate':''].filter(Boolean).join(', ')
- return `<p class="caption model-note">Workbook values for ${affected}. ${cl?`Adjusted Cl⁻ is <b>${fmt(a.elementalCl,4)}</b> and <b>${fmt(b.elementalCl,4)} ppm</b>, respectively. `:''}${btn('settings','Ion settings','text-btn')} · <a href="#guide/math">Why they differ</a></p>`
+ return `<p class="caption model-note">Workbook values for ${affected}. ${cl?`Adjusted Cl⁻ is <b>${fmt(a.elementalCl,4)}</b>${two?` and <b>${fmt(b.elementalCl,4)} ppm</b>, respectively`:' ppm'}. `:''}${btn('settings','Ion settings','text-btn')} · <a href="#guide/math">Why they differ</a></p>`
 }
 const ionRows=(values,fn)=>ions.map((l,i)=>data.prefs.compact&&values.every(x=>x[i]===0)?'':fn(l,i)).join('')
 
@@ -245,22 +289,34 @@ function choices(){
   ...set(8,4,'Round 2 DIY','diy'),...set(0,8,'Original','original'),...set(12,4,'Anhydrous','anhydrous')]
 }
 const recipeTags=r=>compounds.filter(c=>r.parts[c.i]).map(c=>`<span class="tag${data.shelf&&!data.shelf.includes(c.i)?' missing':''}">${c.formula}${data.shelf&&!data.shelf.includes(c.i)?' · missing':''}</span>`).join('')
-const recipeKeywords=r=>keyName(r.name+' '+compounds.filter(c=>r.parts[c.i]).map(c=>[c.key,c.name,c.detail].join(' ')).join(' '))
+const recipeKeywords=r=>keyName(r.name+' '+identity(r).taste+' '+identity(r).pair+' '+compounds.filter(c=>r.parts[c.i]).map(c=>[c.key,c.name,c.detail].join(' ')).join(' '))
 function picker(){
  const options=choices()
  popup('pick',page==='mixer'?'Add a concentrate':'Choose a recipe',`
  <div class="filterrow">${search('Search recipes or minerals')}${page!=='mixer'?btn('new',icon('plus',17)+'New recipe','btn secondary'):''}</div>
  <div class="collections">${selections([['all','All'],['diy','Round 2 DIY'],['original','Original'],['anhydrous','Anhydrous'],...(options.some(p=>p.id)?[['my','Mine']]:[])],'all','collection')}</div>
  ${data.shelf?`<label class="checkline"><input type="checkbox" id="available"> Only recipes I can make</label>`:`<a class="inventory-link" href="#minerals">${icon('box',16)}Set up my minerals</a>`}
- <div class="options">${options.map(({r,tag,set},i)=>`
- <button class="choice" data-action="choose:${i}" data-set="${set}" data-filter="${safe(recipeKeywords(r)+keyName(tag))}" data-missing="${missing(r).length}">
- <span class="line"><strong>${safe(r.name)}</strong><span class="sub">${tag} ${icon('right',16)}</span></span>
- <span class="tags">${recipeTags(r)}</span>
- </button>`).join('')}</div>
+ ${page==='calculator'&&Object.keys(data.bottle).length?'<p class="hint">Your edited bottle settings carry over to presets. Reset restores the selected recipe’s defaults.</p>':''}
+ <div id="form-error" role="alert"></div>
+ <div class="options recipe-options">${options.map(({r,tag,set},i)=>{
+  const info=identity(r)
+  return `<div class="pick-option" data-set="${set}" data-flavor="${info.kind}" data-filter="${safe(recipeKeywords(r)+keyName(tag))}" data-missing="${missing(r).length}">
+    ${info.kind!=='dropwise'?flask(info,true):''}
+    <button class="choice" data-action="choose:${i}" data-set="${set}">
+     <span class="line"><strong>${safe(r.name)}</strong><span class="sub">${tag} ${icon('right',16)}</span></span>
+     ${info.kind!=='dropwise'?`<span class="taste-preview">${info.taste} · ${info.pair}</span>`:''}
+     <span class="tags">${recipeTags(r)}</span>
+    </button>
+  </div>`}).join('')}</div>
  <p class="caption no-results" hidden>No matches. Check the filter or search a different mineral.</p>`,true)
 }
-function selectRecipe(r,id=null){
- data.current=copy(r);data.original=copy(r);data.currentId=id;checked.clear();persist();goto('calculator')
+function selectRecipe(r,id=null,keep=false){
+ let next=r
+ if(keep){
+  try{next=withBottle(r);calc(next,data.settings)}catch(e){return showError('Check the bottle strength or reset it before switching recipes.')}
+ }else data.bottle={}
+ data.current=copy(next);data.original=copy(r);data.currentId=id;checked.clear();persist()
+ if(page==='calculator'){if(dlg.open)close();calculator()}else goto('calculator')
 }
 function editorRows(){
  let ids=editor.order
@@ -367,9 +423,84 @@ function resizeBottle(){
  const input=$('[data-key="finished"]')
  input.focus();input.select()
 }
-function previewStock(n){
- const {nominal,volume}=data.current
- $('#stock-info').textContent=positive(n)?`${fmt(n*nominal/volume,9)} ppm per nominal ${fmt(nominal,7)} g drop at ${fmt(volume)} mL`:'Enter a positive concentration.'
+// Remember only the bottle settings explicitly changed by the user. An
+// untouched preset always loads with the exact settings in the source workbook.
+function withBottle(recipe,options=data.bottle,settings=data.settings){
+ let r={...recipe}
+ for(const k of ['water','nominal','measured','target','volume']){
+  if(positive(options[k]))r[k]=options[k]
+ }
+ if(positive(options.finished))r.water=options.finished*(r.water/calc(r,settings).total)
+ return r
+}
+function rememberBottle(key,value){
+ if(!positive(value))return
+ if(key==='water')delete data.bottle.finished
+ if(key==='finished')delete data.bottle.water
+ data.bottle[key]=value
+}
+function setBottle(recipe,clear=true){
+ const next=withBottle(recipe)
+ calc(next,data.settings)
+ data.current=next
+ if(clear)checked.clear()
+ persist();close();calculator()
+}
+function strengthDialog(){
+ const r=data.current
+ if(!validRecipe(r))return toast('Check the bottle fields first.')
+ const c=r.volume*r.target/r.nominal
+ popup('stock','Bottle strength',`
+ <p>Set the concentration of one recipe unit, or define the same strength by its dose. This changes the mineral weights.</p>
+ <div class="stack strength-form">
+  ${field('Unit concentration as CaCO₃','stock',fmt(c,8),'ppm')}
+  <div class="fields">
+   ${field('Calibration volume','strength.volume',r.volume,'mL')}
+   ${field('Target per nominal drop','strength.target',fmt(r.target,10),'ppm')}
+  </div>
+ </div>
+ <div class="well" id="stock-info" aria-live="polite"></div>
+ ${formEnd('Apply strength','apply-stock')}`)
+ strengthDraft={target:r.target,volume:r.volume}
+ previewStrength()
+}
+let strengthDraft
+function changeStrength(key,n){
+ const s=strengthDraft,r=data.current
+ if(key==='stock'){
+  s.target=n*r.nominal/s.volume
+  $('[data-key="strength.target"]').value=positive(s.target)?fmt(s.target,10):''
+  $('[data-key="strength.target"]').setAttribute('aria-invalid',String(!positive(s.target)))
+ }else{
+  s[key]=n
+  const c=s.target*s.volume/r.nominal
+  $('[data-key="stock"]').value=positive(c)?fmt(c,8):''
+  $('[data-key="stock"]').setAttribute('aria-invalid',String(!positive(c)))
+ }
+ previewStrength()
+}
+function previewStrength(){
+ const s=strengthDraft,info=$('#stock-info')
+ try{
+  if(!positive(s.volume)||!positive(s.target))throw Error('Use positive values in all fields.')
+  const r={...data.current,...s}
+  const b=calc(r,data.settings)
+  const next=positive(data.bottle.finished)?calc({...r,water:data.bottle.finished*(r.water/b.total)},data.settings):b
+  info.innerHTML=`<b>${weight(next.added,'g')}</b> of ${additions(next)} for ${weight(next.total,'g')} of concentrate. Change drink volume separately in Drink impact.`
+  return true
+ }catch(e){info.textContent=e.message;return false}
+}
+function moveDose(){
+ const {volume,drops}=data.sample
+ if(!validSample(data.sample))return toast('Check the drink volume and drops first.')
+ calc(data.current,data.settings)
+ popup('transfer','Send to drink mixer',`
+ <p>${safe(data.current.name)} · ${fmt(drops,5)} ${drops===1?'drop':'drops'} in ${fmt(volume,5)} mL</p>
+ <p class="caption">Replace one drink with this dose. The other drink and saved profiles stay the same.</p>
+ <div class="options">
+ ${data.mixer.volumes.map((v,j)=>btn('transfer:'+j,`<span class="line">Replace drink ${j?'B':'A'}<span class="sub">Currently ${fmt(v,4)} mL ${icon('right',16)}</span></span>`,'choice')).join('')}
+ ${btn('bottle-only','Add concentrate only','btn secondary')}
+ </div>`)
 }
 function calibrationDialog(){
  popup('calibrate','Calibrate dropper',`<p>Weigh several drops together on a tared scale.</p><div class="fields">${field('Number of drops','cal.drops',calibration.drops)}${field('Total weight','cal.g',calibration.g,'g')}</div>
@@ -399,7 +530,7 @@ function showSettings(){
  ${line('compact','Ion rows',[['all','All'],['used','Hide zeros']],p.compact?'used':'all')}
  ${line('adjusted','Ion estimates',[['sheet','Workbook'],['adjusted','Adjusted']],s.adjusted?'adjusted':'sheet')}
  <p class="caption">Adjusted uses the weighed salts to calculate chloride, citrate metals and malate. Both modes use the same weights. <a href="#guide/math">Calculation notes</a></p>
- ${detail('New recipe defaults',`<div class="fields">${field('Distilled water','pref.water',p.water,'g')}${field('Target per drop','pref.target',p.target,'ppm')}${field('Reference cup','pref.volume',p.volume,'mL')}${field('Second cup','pref.alt',p.alt,'mL')}${field('Drop mass','pref.nominal',p.nominal,'g/drop')}</div><p class="caption">Applies only when you start a new recipe.</p>`)}
+ ${detail('New recipe defaults',`<div class="fields">${field('Distilled water','pref.water',p.water,'g')}${field('Target per drop','pref.target',p.target,'ppm')}${field('Calibration volume','pref.volume',p.volume,'mL')}${field('Drop mass','pref.nominal',p.nominal,'g/drop')}</div><p class="caption">Applies only when you start a new recipe.</p>`)}
  ${detail('Advanced chemistry',`<p class="caption">Effective proton binding sites and silica stock strength for all recipes.</p>
  <div class="fields">${field('Malate','s.mal',s.mal,'of 2')}${field('Citrate','s.cit',s.cit,'of 3')}${field('Phosphate','s.phos',s.phos,'of 3')}${field('Colloidal silica','s.silica',s.silica,'ppm')}</div>`)}
  </div>${formEnd('Apply settings','apply-settings','check',btn('reset-settings',icon('reset',16)+'Defaults','text-btn muted'))}`)
@@ -468,7 +599,7 @@ function saveProfile(asCopy=false){
 function profileCard(p){
  const {kind,id,name,notes,body}=p
  const sym={recipe:'flask',drink:'cup',water:'water'}[kind]
- const caption=kind==='recipe'?`${grams(body.water)} distilled water · ${fmt(body.target,5)} ppm/drop in a ${fmt(body.volume)} mL cup`:kind==='drink'?`A ${fmt(body.volumes[0])} mL · B ${fmt(body.volumes[1])} mL · ${modeName[body.water.mode]}`:modeName[body.mode]
+ const caption=kind==='recipe'?`${grams(body.water)} distilled water · ${fmt(body.volume*body.target/body.nominal,2)} ppm per ratio unit as CaCO₃`:kind==='drink'?`A ${fmt(body.volumes[0])} mL · B ${fmt(body.volumes[1])} mL · ${modeName[body.water.mode]}`:modeName[body.mode]
  return `<article data-filter="${safe(keyName(name+notes+(kind==='recipe'?recipeKeywords(body):'')))}" class="card profile-card">
   <div class="line"><span class="type">${icon(sym,18)}${groups[kind]}</span>${ib('ask-delete:'+id,'trash','Delete '+name)}</div>
   <h2>${safe(name)}</h2><p class="caption">${caption}</p>
@@ -583,11 +714,18 @@ function updateMixer(){
  ${detail('Ion mass per drop',`<div class="table-wrap"><table><thead><tr><th>mg/drop</th>${m.rows.map(row=>`<th>${safe(row.recipe.name)}</th>`).join('')}</tr></thead><tbody>${ionRows(perDrop,(l,i)=>`<tr><th>${symbols[i]}</th>${perDrop.map(values=>`<td>${fmt(values[i],7)}</td>`).join('')}</tr>`)}</tbody></table></div>`)}
  </section>`
 }
-function addToDrink(r){
+function addToDrink(r,slot=null){
  if(!validRecipe(r))return toast('Check the recipe inputs first.')
  try{calc(r,data.settings)}catch(e){toast(e.message);return}
  const m=data.mixer
- let row=m.rows.find(x=>JSON.stringify(r)===JSON.stringify(x.recipe))
+ // A changed bottle can share a preset name. Reuse its numbered row when
+ // transferring a second dose of the same bottle for a comparison.
+ const recipeKey=config(r)
+ let row=m.rows.find(({recipe})=>config(recipe)===recipeKey)
+ if(!row)row=m.rows.find(({recipe})=>{
+  const numbered=recipe.name.startsWith(r.name.slice(0,84)+' (')&&/ \(\d+\)$/.test(recipe.name)
+  return numbered&&config({...recipe,name:r.name})===recipeKey
+ })
  if(!row){
   const rr=copy(r)
   if(m.rows.some(x=>x.recipe.name===rr.name)){
@@ -596,15 +734,20 @@ function addToDrink(r){
   }
   row={recipe:rr,drops:[0,0]};m.rows.push(row)
  }
+ if(slot!==null){
+  for(const item of m.rows)item.drops[slot]=item===row?data.sample.drops:0
+  m.volumes[slot]=data.sample.volume
+ }
  persist();goto('mixer');toast(`${row.recipe.name} is in the mixer`)
 }
 function showWater(){
  const w=workingWater,ro=w.mode==='ro'
  const waterProfiles=data.profiles.filter(p=>p.kind==='water')
- popup('water','Base water for both drinks',`
+ popup('water','Base water',`
+ <p class="caption">Applies to Drink impact and both drinks in the mixer. Your concentrate uses distilled water.</p>
  <div class="water-modes">${selections([['pure','Distilled'],['known','Known minerals'],['ro','RO']],w.mode,'water-mode')}</div>
  ${waterProfiles.length?`<div class="tags">${waterProfiles.map(p=>btn('use-water:'+p.id,icon('save',15)+safe(p.name),'tag')).join('')}</div>`:''}
- ${w.mode==='pure'?'<p class="caption">Start both drinks with zero background minerals.</p>':`
+ ${w.mode==='pure'?'<p class="caption">Start with zero background minerals.</p>':`
  ${ro?`<h3 class="spaced">Reverse osmosis</h3><div class="fields triple">${field('TDS in','w.tdsIn',w.tdsIn,'ppm')}${field('TDS out','w.tdsOut',w.tdsOut,'ppm')}${field('Report TDS','w.report',w.report,'ppm')}</div>`:''}
  <div class="well" id="base-result"></div>
  <div class="water-row titles"><span>${ro?'Tap water':'Mineral'}</span><span>Input (mg/L)</span>${ro?'<span>RO (mg/L)</span>':''}</div>
@@ -628,6 +771,7 @@ function act(action,el){
  const profile=data.profiles.find(p=>p.id===k)
  switch(a){
   case 'close':close();break
+  case 'animate':animateFlask(el);break
   case 'jump':document.getElementById(k)?.scrollIntoView({block:'start'});break
   case 'to':goto(k);break
   case 'pick':picker();break
@@ -639,7 +783,7 @@ function act(action,el){
    filterResults();break
   case 'choose':{
    const {r:rec,id}=choices()[i]
-   if(page==='mixer')addToDrink(rec);else selectRecipe(rec,id)
+   if(page==='mixer')addToDrink(rec);else selectRecipe(rec,id,!id)
    break
   }
   case 'new':editRecipe(true);break
@@ -656,8 +800,11 @@ function act(action,el){
    if(!validName(rec.name))return showError('Enter a recipe name without | or =.')
    if(!editor.order.length||editor.order.some(n=>!positive(rec.parts[n])))return showError('Include at least one mineral and use positive ratios. Remove unused minerals.')
    try{calc(rec,data.settings)}catch(e){return showError(e.message)}
-   if(editor.startNew)selectRecipe(rec)
-   else {data.current=copy(rec);checked.clear();persist();close();calculator()}
+   if(editor.startNew)selectRecipe(rec,null,true)
+   else {
+    if(editor.swapped&&positive(data.bottle.water))rememberBottle('water',rec.water)
+    setBottle(rec)
+   }
    break
   }
   case 'reset':selectRecipe(data.original,data.currentId);toast('Recipe settings restored');break
@@ -665,30 +812,29 @@ function act(action,el){
  case 'apply-size':{
   const next=previewBottle()
   if(!next)return
-  if(next.water===r.water){close();break}
+  rememberBottle('finished',number($('[data-key="finished"]').value))
+  if(next.water===r.water){persist();close();break}
   data.current=next;checked.clear();persist();close();calculator();toast('Bottle size updated');break
  }
   case 'calibrate':calibrationDialog();break
   case 'apply-calibration':{
    const value=measurement()
    if(!positive(value)||!Number.isInteger(calibration.drops)||!positive(calibration.drops))return showError('Enter a valid measurement.')
-   r.measured=Number(value.toPrecision(12));if($('#nominalToo').checked){r.nominal=r.measured;checked.clear()}
-   persist();close();calculator();break
+   const measured=Number(value.toPrecision(12))
+   const both=$('#nominalToo').checked
+   const next={...r,measured,...(both?{nominal:measured}:{})}
+   calc(next,data.settings)
+   rememberBottle('measured',measured)
+   if(both)rememberBottle('nominal',measured)
+   setBottle(next,both);break
   }
-  case 'set-ppm':{
-   const {concentration}=calc(r,data.settings)
-   popup('stock','Set unit concentration',`
-    ${field('Stock strength as CaCO₃','stock',fmt(concentration,8),'ppm')}
-    <div class="well" id="stock-info"></div>
-    ${formEnd('Set target','apply-stock')}`)
-   previewStock(concentration)
-   $('[data-key="stock"]').focus();$('[data-key="stock"]').select();break
-  }
+  case 'set-ppm':strengthDialog();break
   case 'apply-stock':{
-   const n=number($('[data-key="stock"]').value)
-   if(!positive(n))return showError('Enter a positive concentration.')
-   const next={...r,target:Number((n*r.nominal/r.volume).toPrecision(14))}
-   calc(next,data.settings);data.current=next;checked.clear();persist();close();calculator();toast('Target per drop updated');break
+   if(!previewStrength())return
+   if(strengthDraft.target===r.target&&strengthDraft.volume===r.volume){close();break}
+   rememberBottle('volume',strengthDraft.volume)
+   rememberBottle('target',strengthDraft.target)
+   setBottle({...r,...strengthDraft});toast('Bottle strength updated');break
   }
  case 'theme':
   data.prefs.theme=syncTheme()?'light':'dark'
@@ -703,13 +849,16 @@ function act(action,el){
   if(!validPrefs(workingPrefs))return showError('Use positive values in New recipe defaults.')
   const {unit,...newPrefs}=workingPrefs
   if(['mal','cit','silica'].some(k=>data.settings[k]!==workingSettings[k]))checked.clear()
+  const updated=positive(data.bottle.finished)&&validRecipe(r)
+   ?withBottle(r,data.bottle,workingSettings):r
+  data.current=updated
   data.settings=copy(workingSettings);data.unit=unit;data.prefs=newPrefs
   const saved=persist()
   close();render();toast(saved?'Settings updated':'Settings updated for this tab')
   break
  }
   case 'copy-list':copyText(recipeText(),'Weights copied');break
-  case 'copy-config':copyText(config(r),'Recipe code copied');break
+  case 'copy-config':calc(r,data.settings);copyText(config(r),'Recipe code copied');break
   case 'unit':data.unit=k;persist();updateBatch();break
   case 'check':{
    if(checked.has(i))checked.delete(i);else checked.add(i)
@@ -725,7 +874,15 @@ function act(action,el){
   case 'next-step':{
    const list=itemsOf(calc(r,data.settings));checked.add(list[step].i);step=list.findIndex(x=>!checked.has(x.i));updateBatch();mixStep();break
   }
-  case 'use':addToDrink(r);break
+  case 'use':moveDose();break
+  case 'bottle-only':addToDrink(r);break
+  case 'transfer':addToDrink(r,i);break
+  case 'sample-plus':case 'sample-minus':{
+   data.sample.drops=Number(Math.max(0,(data.sample.drops||0)+(a==='sample-plus'?1:-1)*data.prefs.step).toFixed(8))
+   const input=$('[data-key="sample.drops"]')
+   input.value=data.sample.drops;input.removeAttribute('aria-invalid')
+   persist();updateImpact();break
+  }
   case 'shelf':{
    if(!data.shelf)data.shelf=[]
    const add=!data.shelf.includes(i)
@@ -774,7 +931,7 @@ function act(action,el){
    showWater();break
   }
   case 'use-water':workingWater=copy(profile.body);showWater();break
-  case 'apply-water':baseWater(workingWater);m.water=copy(workingWater);persist();close();mixer();break
+  case 'apply-water':baseWater(workingWater);m.water=copy(workingWater);persist();close();render();break
   case 'display':unitView=k;updateMixer();break
  }
 }
@@ -788,18 +945,26 @@ document.addEventListener('input',e=>{
  if(el.matches('[data-search],#available'))filterResults()
  if(!el.dataset.key)return
  const [group,k,j]=el.dataset.key.split('.'),n=number(el.value)
- const zero=['dose','water'].includes(group)||group==='s'&&k==='phos'||group==='w'&&k==='tdsOut'
+ const zero=group==='sample'&&k==='drops'||['dose','water'].includes(group)||group==='s'&&k==='phos'||group==='w'&&k==='tdsOut'
  el.setAttribute('aria-invalid',String(zero?!nonnegative(n):!positive(n)))
  switch(group){
   case 'r':
    data.current[k]=n
-   if(k!=='measured'&&k!=='alt')checked.clear()
+   rememberBottle(k,n)
+   if(k!=='measured')checked.clear()
+   if(k==='nominal'&&positive(data.bottle.finished)){
+    try{
+     data.current=withBottle(data.current)
+     $('[data-key="r.water"]').value=fmt(data.current.water,data.prefs.digits)
+    }catch{} // updateBatch reports invalid or incomplete inputs.
+   }
    updateBatch();persist();break
+  case 'sample':data.sample[k]=n;updateImpact();persist();break
   case 'part':editor.recipe.parts[k]=n;break
   case 'cal':calibration[k]=n;measurement();break
   case 's':workingSettings[k]=n;break
   case 'pref':workingPrefs[k]=n;break
-  case 'stock':previewStock(n);break
+  case 'stock':case 'strength':changeStrength(k||group,n);break
   case 'finished':previewBottle();break
   case 'w':workingWater[k]=n;waterOutput();break
   case 'water':workingWater[workingWater.mode==='known'?'known':'tap'][k]=n;waterOutput();break

@@ -18,26 +18,33 @@ For **Laurentide v8.4 (Round 2 DIY)**, choose the row that matches your goal.
 | Make 90 g of finished concentrate | 85.482 g | 4.518 g | **90.000 g** |
 | Make half the original batch | 45.000 g | 2.378 g | **47.378 g** |
 
-Under **Bottle size**, enter **Distilled water** or tap the pencil beside **Finished mix** to set a final weight. Either choice scales the entire recipe and preserves the dose per drop. The totals use full precision, so rounded ingredient weights can differ slightly when added up.
+Under **Bottle**, enter **Distilled water** or tap the pencil beside **Finished mix** to set a final weight. Either choice scales the entire recipe and preserves the dose per drop. The totals use full precision, so rounded ingredient weights can differ slightly when added up.
 
-**Why recipes differ.** Collin’s presets start with 80, 85 or 90 g of water. Those amounts set the batch size. Each blend also needs a different weight of ingredients. A prepared stock already contains water, and some salts contain water in their crystals. **Edit → Swap form** accounts for that water to keep the finished weight and dose steady.
+**Why recipes differ.** Collin’s presets start with 80, 85 or 90 g of water. Those amounts set the batch size. Each blend also needs a different weight of ingredients. A prepared stock already contains water, and some salts contain water in their crystals. **Edit recipe → Swap form** accounts for that water to keep the finished weight and dose steady.
 
-## What are the 300 mL and 60 mL for?
+## From bottle to cup
 
-These are two **drink sizes**. Keep both out of the concentrate bottle. In Laurentide, a nominal drop targets 5 ppm per recipe unit in a 300 mL cup. In a 60 mL cup the same drop gives 25 ppm per unit because it is diluted in one fifth as much liquid.
+1. **Bottle** — Set the water or finished weight. Use **Calibrate** if you’ve measured your dropper. Settings you edit carry over when you browse presets. **Reset** restores the selected recipe’s defaults.
+2. **Recipe** — Tap the name in the colored banner to choose from 16 presets. Four Round 2 DIY blends use Epsom salt, four use anhydrous magnesium sulfate and eight come from the original collection. The Round 2 flasks show tasting notes and suggested drinks. Set up **My minerals** to check what’s missing.
+3. **Mineral weights** — Tick off each ingredient or choose **Start mixing**. The large weight is for one ingredient. Use the running total if you tared only the empty bottle.
+4. **Drink impact** — Choose the base water, enter the volume you’re drinking and adjust the drops. The hardness (GH) and alkalinity (KH) include your water. **Ion breakdown** shows what the concentrate adds. **Send to mixer** lets you compare two drinks.
 
-- **Reference cup** and **Target per drop** set how strong to make the concentrate. Changing either recalculates the ingredient weights.
-- **Second cup** previews the dose from your measured drop. Change this to compare cup sizes while keeping the bottle recipe intact.
-- **Drink mixer** lets you add drops to your actual brewing water and see hardness and alkalinity. Its base water applies to the drinks only.
+## What changes when I make a smaller drink?
 
-## Start mixing
+One drop from the original Laurentide DIY bottle delivers the same minerals to either drink. In a smaller volume those minerals are more concentrated.
 
-1. Choose a recipe. The 16 presets include eight original recipes, four Round 2 DIY blends with Epsom salt and four anhydrous variants. New browsers open on Laurentide v8.4.
-2. Select your exact ingredients under **My minerals**. The recipe menu shows what is missing and can filter to recipes you can make.
-3. Set the bottle size and choose **Start mixing**. Each large weight is for one ingredient. The running total applies if you tared only the empty bottle.
-4. Choose **Save profile** to keep a recipe. Use **Calibrate** to measure your dropper, then **Use in drink** to try a dose.
+| One 0.0757 g drop in distilled water | Hardness (ppm as CaCO₃) | Alkalinity (ppm as CaCO₃) |
+| --- | ---: | ---: |
+| 300 mL drink | 6.25 | 5 |
+| 60 mL drink | 31.25 | 25 |
 
-Profiles stay in the current browser on this site. To move them, save your working recipes and drinks, use **Profiles → Export all**, then **Import → Choose file** on the new device or site. Keep personal backups out of a public repository.
+**Change Drink volume for the cup in front of you.** The bottle still weighs 94.756 g in both examples. The old second cup was a dilution preview. Side-by-side comparisons live in the [Drink mixer](https://mharlass.github.io/dropwise/#mixer).
+
+**Bottle strength** contains the spreadsheet’s calibration volume and target per nominal drop. These define the concentration of each recipe unit. Change them only when you want to recalculate the mineral weights for a different strength.
+
+## Profiles and settings
+
+**Save profile** stores a recipe with its bottle settings, or both drinks together in the mixer. Loading a recipe uses its saved bottle settings. Profiles stay in the current browser on this site. To move them, save your working recipes and drinks, use **Profiles → Export all**, then **Import → Choose file** on the new device or site. Keep personal backups out of a public repository.
 
 The moon or sun toggles appearance. **Settings** includes system appearance, weight units, precision, drop step, zero rows, new-recipe defaults and global chemistry. **Workbook** is the default for ion estimates. **Adjusted** changes selected ion calculations only. See the [calculation notes](https://mharlass.github.io/dropwise/#guide/math) and [math audit](MATH-AUDIT.md) for numerical comparisons and limitations.
 
@@ -64,6 +71,7 @@ Run `npm test` with Node.js 22 or newer, or run `node tests/verify.mjs` and `nod
 | `model.js` | Mass solver, per-drop and drink calculations, v2 strings, form swaps |
 | `recipes.js` | All 16 built-in recipe codes |
 | `preferences.js` | Saved settings, defaults and compatibility with older data |
+| `flasks.js` | Recipe pairings, inline flask characters and five randomized reactions |
 | `guide.js` | Standalone in-app documentation |
 | `styles.css`, `theme.css`, `art.js`, SVGs, `fonts/` | Layout, themes, icons, graphics and fonts |
 | `tests/` | Workbook fixtures, reference formula reader, regression tests and audit |

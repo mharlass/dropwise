@@ -7,7 +7,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 root=Path(__file__).resolve().parent
 flat=(root/'index.html').is_file()
 web=root if flat else root/'dist'
-assets=['.nojekyll','index.html','app.js','art.js','guide.js','model.js',
+assets=['.nojekyll','index.html','app.js','art.js','flasks.js','guide.js','model.js',
         'preferences.js','recipes.js','styles.css','theme.css','drop.svg','bottle.svg',
         'fonts/DMSans_400Regular.ttf','fonts/DMSans_700Bold.ttf','fonts/OFL.txt',
         'MATH-AUDIT.md','LICENSE.txt']
@@ -16,6 +16,9 @@ project=['README.md','package.json','package-source.py','tests/extract.py','test
          'tests/values2.json','tests/general.json','tests/diy.json','tests/anhydrous.json']
 files={path:(web/path).read_bytes() for path in assets}
 files.update({path:(root/path).read_bytes() for path in project})
+for name,base in [('fonts/README.md',web),('tests/README.md',root)]:
+    if (base/name).is_file():
+        files[name]=(base/name).read_bytes()
 if not flat:
     for name in project:
         if name.endswith('.mjs'):
@@ -25,7 +28,7 @@ def archive():
     stream=io.BytesIO()
     with ZipFile(stream,'w') as z:
         for path,body in sorted(files.items()):
-            info=ZipInfo(path,(2026,12,25,0,0,0))
+            info=ZipInfo(path,(2026,12,26,0,0,0))
             info.external_attr=0o100644<<16
             z.writestr(info,body,compress_type=ZIP_DEFLATED,compresslevel=9)
     return stream.getvalue()
