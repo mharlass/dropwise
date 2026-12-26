@@ -1,4 +1,4 @@
-// Dropwise • AGPL-3.0 • Adapted 2026-12-25 from Collin Arneson's v1.5.13 © 2025
+// Dropwise • AGPL-3.0 • Updated 2026-12-26. Adapted from Collin Arneson's v1.5.13 © 2025
 import {standard,ions,symbols,waterIons,defaultWater,compounds,fieldNames,ratioText as ratio,doseWeight,alternatives,switchForm,positive,nonnegative,sum,keyName,validName,validConstants,validRecipe,parseConfig,config,presets,calc,validWater,baseWater,drink} from './model.js'
 import {icon,gem,waves} from './art.js'
 import {readData,validPrefs,customRecipe,defaultPrefs} from './preferences.js'
@@ -11,6 +11,8 @@ const fmt=(n,d=3,pad=false)=>!Number.isFinite(n)?'—':Math.abs(n)>1e8||Math.abs
 const number=t=>String(t).trim().match(/^(?:\d+[.,]?\d*|[.,]\d+)(?:[eE][-+]?\d+)?$/)?Number(t.replace(',','.')):NaN
 const weight=(n,u=data.unit)=>u==='mg'?fmt(n*1000,3)+' mg':fmt(n,data.prefs.digits,true)+' g'
 const mass=n=>positive(n)&&n<10**(1-data.prefs.digits)?fmt(n*1000,5)+' mg':weight(n)
+const grams=n=>fmt(n,data.prefs.digits)+' g'
+const additions=b=>b.list.some(c=>c.purity<1)?(b.list.every(c=>c.purity<1)?'stock solution':'minerals &amp; stocks'):'minerals'
 
 const notice=msg=>`<div class="notice">${icon('warn',18)}<div>${safe(msg)}</div></div>`
 const btn=(action,body,cls='',attrs='')=>`<button type="button" class="${cls}" data-action="${action}" ${attrs}>${body}</button>`
@@ -105,7 +107,12 @@ function header(){
  const dark=syncTheme()
  $('#header').innerHTML=`<div class="topbar"><a class="brand" href="#calculator"><img src="drop.svg" alt="" width="39" height="41">Dropwise</a>
  <nav>${nav.map(([key,sym,title])=>`<a href="#${key}" ${page===key?'aria-current="page"':''}>${icon(sym,19)}${title}</a>`).join('')}</nav>
- <div class="actions"><a class="shelf-btn${page==='minerals'?' active':''}" href="#minerals" aria-label="My minerals">${icon('box',19)}<span>My minerals</span></a>${ib('theme',dark?'sun':'moon',dark?'Switch to light mode':'Switch to dark mode','theme-toggle')}${ib('settings','settings','Settings','settings')}</div></div>`
+ <div class="actions"><a class="shelf-btn${page==='minerals'?' active':''}" href="#minerals" aria-label="My minerals">${icon('box',19)}<span>My minerals</span></a>${ib('theme',dark?'sun':'moon',dark?'Switch to light mode':'Switch to dark mode','theme-toggle')}${ib('settings','settings','Settings','settings')}</div></div>
+ <a class="creator" href="#guide/credits">
+   ${gem(1,'teal')}
+   <span>Original concentrate recipes and spreadsheet by <strong>Collin Arneson</strong><span class="adaptation">Adapted for the web as Dropwise</span></span>
+   <span class="creator-link">Sources ${icon('right',16)}</span>
+ </a>`
 }
 function goto(to){
  if(dlg.open)close()
@@ -141,12 +148,23 @@ function calculator(){
     ${data.shelf?`<div class="inventory-line"><a href="#minerals">${missing(r).length?'Missing '+missing(r).map(x=>x.formula).join(', '):icon('check',16)+'All ingredients on hand'}</a></div>`:''}
    </section>
    <section>
-    ${heading('sliders','Batch settings',btn('reset',icon('reset',16)+'Reset','text-btn muted'))}
+    ${heading('scale','Bottle size',btn('reset',icon('reset',16)+'Reset','text-btn muted'))}
     <div class="fields">
-    ${field('Water to add','r.water',fmt(r.water,5),'g')}${field('Target per drop','r.target',fmt(r.target,10),'ppm')}
-    ${field('Reference volume','r.volume',r.volume,'mL')}${field('Second volume','r.alt',r.alt,'mL')}
+     ${field('Distilled water','r.water',fmt(r.water,data.prefs.digits),'g')}
+     <div class="field"><span>Finished mix</span>
+      ${btn('resize','<span id="finished"></span> '+icon('edit',16),'input resize','aria-label="Set finished weight" aria-haspopup="dialog"')}
+     </div>
     </div>
-    <div class="yield" id="yield"></div>
+    <p class="hint">Add the water once. The total includes it. <a href="#guide/bottle">Why two weights?</a></p>
+   </section>
+   <section>
+    ${heading('cup','Drink strength')}
+    <div class="fields">
+     ${field('Reference cup','r.volume',r.volume,'mL')}${field('Target per drop','r.target',fmt(r.target,10),'ppm')}
+     ${field('Second cup','r.alt',r.alt,'mL')}
+     <div class="field"><span>Per measured drop</span><output class="yield" id="yield"></output></div>
+    </div>
+    <p class="hint">Both volumes are drink sizes. Only the reference cup changes the recipe. <a href="#guide/cups">How it works</a></p>
    </section>
    <section>
     ${heading('pipette','Dropper',btn('calibrate',icon('scale',17)+'Calibrate','text-btn'))}
@@ -163,7 +181,7 @@ function itemRow(c){
  const done=checked.has(c.i), isMissing=c.i>=0&&data.shelf&&!data.shelf.includes(c.i)
  const badge=c.slurry?'Slurry':c.over?'Limit':c.purity<1?'Stock':''
  const tag=(badge?`<span class="badge${c.over&&!c.slurry?' amber':''}">${badge}</span>`:'')+(isMissing?'<span class="badge amber">Missing</span>':'')
- return btn('check:'+c.i,`${gem(c.i,c.color)}${labelMineral(c,`<span class="small-tag">${tag}</span>`)}<span class="big-tag">${tag}</span><span class="amount">${c.i===-1?fmt(c.g,5)+' g':mass(c.g)}</span><span class="tick">${icon('check',15)}</span>`,`ingredient${done?' done':''}`,`role="checkbox" aria-checked="${done}"`)
+ return btn('check:'+c.i,`${gem(c.i,c.color)}${labelMineral(c,`<span class="small-tag">${tag}</span>`)}<span class="big-tag">${tag}</span><span class="amount">${c.i===-1?grams(c.g):mass(c.g)}</span><span class="tick">${icon('check',15)}</span>`,`ingredient${done?' done':''}`,`role="checkbox" aria-checked="${done}"`)
 }
 function updateBatch(){
  const r=data.current
@@ -171,14 +189,20 @@ function updateBatch(){
  try{b=calc(r,data.settings)}
  catch(e){
   $('#output').innerHTML=`<div class="empty"><img src="drop.svg" width="56" alt=""><h2>Check the batch settings</h2><p>${safe(e.message)}</p></div>`
-  $('#yield').textContent='Enter positive values to calculate both strengths.'
+  $('#finished').textContent='—'
+  $('[data-action="resize"]').disabled=true
+  $('#yield').textContent='—'
   $('#insights').innerHTML='';return
  }
  const list=itemsOf(b)
  const alt=b.altTarget*b.correction
- $('#yield').innerHTML=`${icon('drop',17)}<span>At ${fmt(r.alt)} mL</span><strong>${fmt(alt,4)} ppm/drop</strong>`
+ $('#finished').textContent=weight(b.total,'g')
+ $('[data-action="resize"]').disabled=false
+ $('#yield').innerHTML=`${icon('drop',17)}<strong>${fmt(alt,4)} ppm</strong>`
  $('#output').innerHTML=`<div class="summary" id="totals">${waves()}<img class="bottle" src="bottle.svg" alt="">
-  <div class="summary-data" aria-live="polite"><span>Total batch weight</span><strong>${fmt(b.total,data.prefs.digits,true)} <em>g</em></strong><div>${fmt(r.water,5)} g water <span>+</span> ${fmt(b.added,data.prefs.digits,true)} g additions</div>${btn('jump:weigh-out',icon('list',15)+'View weights','text-btn jump-weights')}</div>
+  <div class="summary-data" aria-live="polite"><span>Finished concentrate</span><strong>${fmt(b.total,data.prefs.digits,true)} <em>g</em></strong>
+   <div class="breakdown"><span>${grams(r.water)} distilled water</span><span>+ ${weight(b.added,'g')} ${additions(b)}</span></div>
+   ${btn('jump:weigh-out',icon('list',15)+'View weights','text-btn jump-weights')}</div>
  </div>
  <div class="weights" id="weigh-out">
  ${heading('list','Weigh out',`<div class="actions">${selections([['g','g'],['mg','mg']],data.unit,'unit')}${ib('copy-list','copy','Copy weights')}</div>`)}
@@ -254,7 +278,7 @@ function editPopup(){
  <div class="part-head"><h3>Minerals</h3><span>Ratio</span></div>
  <div id="parts">${editorRows()}</div>
  <div class="line add-row">${btn('add-part',icon('plus',17)+'Add mineral','text-btn')}${editor.order.some(i=>i in alternatives)?btn('swaps','Swap form','text-btn'):'<a href="#guide/ratios">How ratios work</a>'}</div>
- ${editor.swapped?'<div class="well">Water to add updated to <b>'+fmt(editor.recipe.water,7)+' g</b>. Check each ingredient before mixing.</div>':''}
+ ${editor.swapped?'<div class="well">Use <b>'+grams(editor.recipe.water)+'</b> of distilled water. This offsets the change in ingredient weight.</div>':''}
  ${formEnd(editor.startNew?'Create recipe':'Apply changes','apply-recipe')}`,true)
 }
 function swapForms(){
@@ -271,7 +295,7 @@ function swapForms(){
     <span class="sub">${mass(before.amounts[i])}${r.parts[j]?' + '+mass(before.amounts[j]):''} → <b>${mass(after.amounts[j])}</b> · Water ${fmt(r.water,5)} → <b>${fmt(next.water,5)} g</b></span></button>`
   }catch(error){return `<div class="choice"><strong>${title}</strong>${notice(error.message)}</div>`}
  })
- popup('swaps','Swap mineral form',`<p>Choose an equivalent form. The batch weight and ion dose stay the same. Any existing amount of the new form is included.</p><div class="options">${options.join('')}</div>
+ popup('swaps','Swap mineral form',`<p>A stock solution or hydrated salt already contains water. Dropwise adjusts the distilled water to keep the finished weight and dose the same. Weights include any existing amount of the new form.</p><div class="options">${options.join('')}</div>
  <div class="dialog-end">${btn('back-edit','Back to recipe','btn secondary')}</div>`,true)
 }
 function performSwap(i){
@@ -314,6 +338,35 @@ function filterResults(){
  }
  const empty=container.querySelector('.no-results');if(empty)empty.hidden=!!n
 }
+// Scale the workbook's water input. Keep the unrounded amount in profiles and v2 codes.
+function scaledBottle(total){
+ if(!positive(total))throw Error('Enter a finished weight above zero.')
+ const r=data.current,b=calc(r,data.settings)
+ // Accepting the existing rounded total must not rescale the recipe.
+ const water=total===number(fmt(b.total,data.prefs.digits))?r.water:total*(r.water/b.total)
+ const next={...r,water}
+ const batch=calc(next,data.settings)
+ return {next,batch}
+}
+function previewBottle(){
+ const box=$('#size-info')
+ try{
+  const {next,batch}=scaledBottle(number($('[data-key="finished"]').value))
+  box.innerHTML=`Start with <b>${grams(next.water)}</b> distilled water.<br>Add <b>${weight(batch.added,'g')}</b> of ${additions(batch)}.`
+  return next
+ }catch(e){box.textContent=e.message}
+}
+function resizeBottle(){
+ const total=calc(data.current,data.settings).total
+ popup('resize','Set finished weight',`
+  ${field('Finished mix','finished',fmt(total,data.prefs.digits,true),'g')}
+  <div class="well" id="size-info" aria-live="polite"></div>
+  <p>All ingredients scale together. Each drop keeps the same strength. Leave room in the bottle to shake it.</p>
+  ${formEnd('Apply weight','apply-size')}`)
+ previewBottle()
+ const input=$('[data-key="finished"]')
+ input.focus();input.select()
+}
 function previewStock(n){
  const {nominal,volume}=data.current
  $('#stock-info').textContent=positive(n)?`${fmt(n*nominal/volume,9)} ppm per nominal ${fmt(nominal,7)} g drop at ${fmt(volume)} mL`:'Enter a positive concentration.'
@@ -346,7 +399,7 @@ function showSettings(){
  ${line('compact','Ion rows',[['all','All'],['used','Hide zeros']],p.compact?'used':'all')}
  ${line('adjusted','Ion estimates',[['sheet','Workbook'],['adjusted','Adjusted']],s.adjusted?'adjusted':'sheet')}
  <p class="caption">Adjusted uses the weighed salts to calculate chloride, citrate metals and malate. Both modes use the same weights. <a href="#guide/math">Calculation notes</a></p>
- ${detail('New recipe defaults',`<div class="fields">${field('Water to add','pref.water',p.water,'g')}${field('Target per drop','pref.target',p.target,'ppm')}${field('Reference volume','pref.volume',p.volume,'mL')}${field('Second volume','pref.alt',p.alt,'mL')}${field('Drop mass','pref.nominal',p.nominal,'g/drop')}</div><p class="caption">Applies only when you start a new recipe.</p>`)}
+ ${detail('New recipe defaults',`<div class="fields">${field('Distilled water','pref.water',p.water,'g')}${field('Target per drop','pref.target',p.target,'ppm')}${field('Reference cup','pref.volume',p.volume,'mL')}${field('Second cup','pref.alt',p.alt,'mL')}${field('Drop mass','pref.nominal',p.nominal,'g/drop')}</div><p class="caption">Applies only when you start a new recipe.</p>`)}
  ${detail('Advanced chemistry',`<p class="caption">Effective proton binding sites and silica stock strength for all recipes.</p>
  <div class="fields">${field('Malate','s.mal',s.mal,'of 2')}${field('Citrate','s.cit',s.cit,'of 3')}${field('Phosphate','s.phos',s.phos,'of 3')}${field('Colloidal silica','s.silica',s.silica,'ppm')}</div>`)}
  </div>${formEnd('Apply settings','apply-settings','check',btn('reset-settings',icon('reset',16)+'Defaults','text-btn muted'))}`)
@@ -364,17 +417,18 @@ function mixStep(){
  const r=data.current,b=calc(r,data.settings),items=itemsOf(b)
  const c=items[step],done=checked.size===items.length
  popup('weigh',safe(r.name),`<div class="progress"><div style="width:${checked.size/items.length*100}%"></div></div>
- <div class="focus-step">${done?`<img width="74" height="76" src="drop.svg" alt=""><h2>Batch complete</h2><strong>${fmt(b.total,data.prefs.digits,true)} g</strong><p>${items.length} ingredients weighed</p>`:
+ <div class="focus-step">${done?`<img width="74" height="76" src="drop.svg" alt=""><h2>Finished concentrate</h2><strong>${weight(b.total,'g')}</strong><p>All ${items.length} ingredients weighed. No more water needed.</p>`:
  `<span>Ingredient ${step+1} of ${items.length}</span>${gem(c.i,c.color)}<h2>${c.name}</h2><p>${c.formula}${c.slurry?' · Slurry':''}</p>
- <strong>${step===0?fmt(c.g,5)+' g':mass(c.g)}</strong>
- <p>Scale total without taring &nbsp;<b>${fmt(sum(items.filter(x=>checked.has(x.i)||x===c).map(x=>x.g)),data.prefs.digits,true)} g</b></p>
+ <strong>${step===0?grams(c.g):mass(c.g)}</strong>
+ ${step===0&&!checked.size?'<p>Tare the empty bottle. Add the water once, then weigh each ingredient into the bottle.</p>':
+ `<p>Running total if you tared only the empty bottle<br><b>${weight(sum(items.filter(x=>checked.has(x.i)||x===c).map(x=>x.g)),'g')}</b></p>`}
  ${c.purity<1?notice('Weigh the prepared '+fmt(c.purity*100,6)+'% solution. Do not use this weight of dry salt.'):''}
  ${c.over?notice(c.slurry?'This ingredient forms a suspension. Shake before dosing.':'This amount exceeds the workbook solubility limit.'):''}`}</div>
  <div class="dialog-end">${done?btn('reweigh','Start over','btn secondary'):btn('close','Pause','btn secondary')}${btn(done?'close':'next-step',icon('check',18)+(done?'Done':'Weighed'),'btn primary')}</div>`)
 }
 function recipeText(){
  const r=data.current,b=calc(r,data.settings)
- return [r.name,...itemsOf(b).map(c=>`${c.i<0?fmt(c.g,5)+' g':mass(c.g)} ${c.name} (${c.formula})${c.slurry?' · slurry':''}`),`Total ${fmt(b.total,5)} g`,...b.list.filter(c=>c.over).map(c=>c.formula+' exceeds the solubility limit.')].join('\n')
+ return [r.name,...itemsOf(b).map(c=>`${c.i<0?grams(c.g):mass(c.g)} ${c.name} (${c.formula})${c.slurry?' · slurry':''}`),`Finished concentrate (water included) ${weight(b.total,'g')}`,...b.list.filter(c=>c.over).map(c=>c.formula+' exceeds the solubility limit.')].join('\n')
 }
 
 
@@ -414,7 +468,7 @@ function saveProfile(asCopy=false){
 function profileCard(p){
  const {kind,id,name,notes,body}=p
  const sym={recipe:'flask',drink:'cup',water:'water'}[kind]
- const caption=kind==='recipe'?`${fmt(body.water,5)} g water · ${fmt(body.target,5)} ppm/drop at ${fmt(body.volume)} mL`:kind==='drink'?`A ${fmt(body.volumes[0])} mL · B ${fmt(body.volumes[1])} mL · ${modeName[body.water.mode]}`:modeName[body.mode]
+ const caption=kind==='recipe'?`${grams(body.water)} distilled water · ${fmt(body.target,5)} ppm/drop in a ${fmt(body.volume)} mL cup`:kind==='drink'?`A ${fmt(body.volumes[0])} mL · B ${fmt(body.volumes[1])} mL · ${modeName[body.water.mode]}`:modeName[body.mode]
  return `<article data-filter="${safe(keyName(name+notes+(kind==='recipe'?recipeKeywords(body):'')))}" class="card profile-card">
   <div class="line"><span class="type">${icon(sym,18)}${groups[kind]}</span>${ib('ask-delete:'+id,'trash','Delete '+name)}</div>
   <h2>${safe(name)}</h2><p class="caption">${caption}</p>
@@ -493,6 +547,7 @@ function mixer(){
  main.innerHTML=sectionTitle('Drink mixer',btn('water',icon('water',19)+'Base water','btn secondary')+saveButton('drink'))+
  `<article class="card mixer-card">
  <div class="line mix-head">${heading('pipette','Concentrates')}${btn('pick',icon('plus',17)+'Add concentrate','text-btn')}</div>
+ <p class="hint">Set the water in each cup, then dose it with drops of finished concentrate.</p>
  <div class="mix-grid mix-vol">
  <div>${btn('water',icon('water',18)+modeName[m.water.mode]+icon('down',15),'text-btn')}</div>
  ${m.volumes.map((v,i)=>field(`Drink ${i?'B':'A'} · volume`,'vol.'+i,v,'mL')).join('')}</div>
@@ -546,7 +601,7 @@ function addToDrink(r){
 function showWater(){
  const w=workingWater,ro=w.mode==='ro'
  const waterProfiles=data.profiles.filter(p=>p.kind==='water')
- popup('water','Base water',`
+ popup('water','Base water for both drinks',`
  <div class="water-modes">${selections([['pure','Distilled'],['known','Known minerals'],['ro','RO']],w.mode,'water-mode')}</div>
  ${waterProfiles.length?`<div class="tags">${waterProfiles.map(p=>btn('use-water:'+p.id,icon('save',15)+safe(p.name),'tag')).join('')}</div>`:''}
  ${w.mode==='pure'?'<p class="caption">Start both drinks with zero background minerals.</p>':`
@@ -606,6 +661,13 @@ function act(action,el){
    break
   }
   case 'reset':selectRecipe(data.original,data.currentId);toast('Recipe settings restored');break
+ case 'resize':resizeBottle();break
+ case 'apply-size':{
+  const next=previewBottle()
+  if(!next)return
+  if(next.water===r.water){close();break}
+  data.current=next;checked.clear();persist();close();calculator();toast('Bottle size updated');break
+ }
   case 'calibrate':calibrationDialog();break
   case 'apply-calibration':{
    const value=measurement()
@@ -698,7 +760,7 @@ function act(action,el){
   case 'see':{
    const rec=m.rows[i].recipe
    const b=calc(rec,data.settings)
-   popup('info',safe(rec.name),`<div class="stack"><b>${fmt(rec.water,5)} g distilled water</b>${b.list.map(c=>`<div class="part">${gem(c.i,c.color)}${labelMineral(c)}<b>${mass(c.g)}</b></div>`).join('')}</div>
+   popup('info',safe(rec.name),`<div class="stack"><b>${grams(rec.water)} distilled water</b>${b.list.map(c=>`<div class="part">${gem(c.i,c.color)}${labelMineral(c)}<b>${mass(c.g)}</b></div>`).join('')}<b>${weight(b.total,'g')} finished concentrate</b></div>
     ${formEnd('Open in calculator','open-dose:'+i,'calculator')}`)
    break
   }
@@ -738,6 +800,7 @@ document.addEventListener('input',e=>{
   case 's':workingSettings[k]=n;break
   case 'pref':workingPrefs[k]=n;break
   case 'stock':previewStock(n);break
+  case 'finished':previewBottle();break
   case 'w':workingWater[k]=n;waterOutput();break
   case 'water':workingWater[workingWater.mode==='known'?'known':'tap'][k]=n;waterOutput();break
   case 'vol':data.mixer.volumes[k]=n;updateMixer();persist();break
@@ -746,7 +809,7 @@ document.addEventListener('input',e=>{
 })
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target.matches('input:not([type=checkbox])')&&dlg.open){
-  const confirm={stock:'apply-stock',calibrate:'apply-calibration',save:'confirm-save',edit:'apply-recipe',settings:'apply-settings',water:'apply-water'}[modalType]
+  const confirm={stock:'apply-stock',resize:'apply-size',calibrate:'apply-calibration',save:'confirm-save',edit:'apply-recipe',settings:'apply-settings',water:'apply-water'}[modalType]
   if(confirm){e.preventDefault();act(confirm)}
  }
 })

@@ -3,21 +3,35 @@ export function guide(){return `
 <div class="page-top"><h1>Guide</h1><a class="btn secondary" href="#calculator">Calculator</a></div>
 <div class="guide">
  <aside class="card">
-  ${[['bottle','Mix a bottle'],['recipes','Collections & swaps'],['ratios','Recipe ratios'],['calibrate','Calibrate a dropper'],['compare','Compare drinks'],['water','Base water & RO'],['math','Calculation notes'],['save','Profiles & backups'],['credits','Credits & source']].map(([id,t])=>`<button data-action="jump:${id}">${t}</button>`).join('')}
+  ${[['bottle','Water & final weight'],['cups','Drink sizes'],['recipes','Collections & swaps'],['ratios','Recipe ratios'],['calibrate','Calibrate a dropper'],['compare','Compare drinks'],['water','Base water & RO'],['math','Calculation notes'],['save','Profiles & backups'],['credits','Credits & source']].map(([id,t])=>`<button data-action="jump:${id}">${t}</button>`).join('')}
  </aside>
  <article class="card reading">
   <section id="bottle">
-   <h2>${icon('flask')}Mix a bottle</h2>
+   <h2>${icon('flask')}How much water goes in the bottle?</h2>
+   <p><b>Weigh the distilled water once.</b> The finished weight includes that water plus every ingredient you add. For Laurentide v8.4 with Epsom salt, 90 g of distilled water and 4.756 g of minerals give you 94.756 g of concentrate. You’re done once all the ingredients are in.</p>
+   <div class="table-wrap"><table aria-label="Two ways to size a Laurentide batch"><thead><tr><th>Set this weight</th><th>Water</th><th>Minerals</th><th>Finished mix</th></tr></thead><tbody>
+    <tr><th>90 g water</th><td>90.000 g</td><td>4.756 g</td><td>94.756 g</td></tr>
+    <tr><th>90 g finished</th><td>85.482 g</td><td>4.518 g</td><td>90.000 g</td></tr>
+   </tbody></table></div>
+   <p><b>Why the numbers vary.</b> The presets start with 80, 85 or 90 g of water. Those are batch sizes. Even with the same starting water, different blends require different weights of salts or stock solutions. A stock already contains water. Weigh the whole solution as listed.</p>
+   <p><b>To make a smaller bottle</b>, change <b>Distilled water</b> or tap the pencil beside <b>Finished mix</b> in the <a href="#calculator">calculator</a>. Either choice scales all ingredient weights together and keeps each drop the same strength. Dropwise saves the resulting water weight, just like the spreadsheet. If you change the recipe or strength later, the final weight will change too.</p>
    <ol>
-   <li>Open <a href="#minerals">My minerals</a> and select the exact forms you have. In the calculator, open the recipe menu to see missing ingredients or filter for recipes you can make.</li>
-   <li>Enter the weight of distilled water to add. The final bottle weighs more because it includes every addition. Check that the bottle has room for mixing.</li>
-   <li>Set your reference drink volume and target per drop. Enter a second volume to see how the same drop scales. Both target numbers use ppm as CaCO₃.</li>
-   <li>Choose <b>Start mixing</b> for a one-at-a-time checklist. Weigh the named form of each ingredient. The large value is the individual weight. The running total works if you tared the empty container just once.</li>
+   <li>Select the exact forms you have under <a href="#minerals">My minerals</a>. The recipe menu shows missing ingredients and can filter to recipes you can make.</li>
+   <li>Choose <b>Start mixing</b>. Tare the empty bottle, add the listed water and weigh in each ingredient. The large number gives the individual weight. The running total applies if you tared only the empty bottle.</li>
+   <li>Leave room to shake. The scale measures grams and the bottle’s capacity is in milliliters. Concentrate density varies, so the numbers can differ.</li>
    </ol>
    <p><b>Check the label.</b> MgSO₄·7H₂O is Epsom salt. The water bound in that crystal affects the weight. A row marked 1% or 10% gives the weight of that prepared solution. Weighing the same amount of dry material would give 100 or 10 times as much salt.</p>
-   <p>Use the moon or sun for a quick theme switch. Settings also lets you follow your device, choose gram precision, choose a drop increment, hide empty ion rows or set defaults for new recipes. The app keeps full precision internally. Small ingredients under ten display increments appear in milligrams. Check your scale’s resolution before weighing.</p>
+   <p><b>Rounding.</b> Dropwise calculates with full precision. Rounded rows can add up to a slightly different total. Use <b>Settings → Gram decimals</b> for more detail. Small ingredients under ten display increments appear in milligrams. Check your scale’s resolution before weighing.</p>
    <p><b>Slurries</b> contain suspended solids. Mix thoroughly and shake again before each dose. Settling can change the dose. The solubility check compares individual ingredients with the sheet’s limits. It cannot predict reactions or precipitation in a mixture.</p>
    <p>Use ingredients intended for food use and a scale that can resolve the indicated weights. Check the original units before mixing. The calculator models additions to a drink and does not establish safety for consumption or compatibility with an espresso machine. Never drink the concentrate directly.</p>
+  </section>
+  <section id="cups">
+   <h2>${icon('cup')}Why are there two drink sizes?</h2>
+   <p><b>Both volumes describe a drink.</b> Neither volume goes into the concentrate bottle.</p>
+   <p><b>Reference cup</b> and <b>Target per drop</b> set the bottle strength. A larger reference cup needs a stronger concentrate to reach the same target in one drop. Changing either setting recalculates the weights.</p>
+   <p><b>Second cup</b> previews the same concentrate at a different dilution using your measured drop mass. Changing this volume leaves the weights alone. Use it when you already have a bottle and want to compare drinks.</p>
+   <p>In the Laurentide preset, a 0.0757 g drop targets <b>5 ppm per recipe unit in 300 mL</b>. A 60 mL cup is one fifth the size, so the same drop gives <b>25 ppm per unit</b>. Both values use CaCO₃ equivalents. The recipe ratios determine the actual hardness and alkalinity. Open <a href="#mixer">Drink mixer</a> to see those values for your own water and dose.</p>
+   <a class="btn secondary" href="#calculator">Back to calculator</a>
   </section>
   <section id="recipes">
    <h2>${icon('book')}Recipe collections</h2>
@@ -30,7 +44,7 @@ export function guide(){return `
    <tr><th>Tethys v6.4</th><td>3.672478 g</td><td>3.265826 g</td></tr>
    </tbody></table></div>
    <p>These totals use the original settings. To replace one form in an existing recipe, open <b>Edit → Swap form</b>. Supported pairs include the two magnesium sulfates, 10% sodium or potassium chloride, 1% anhydrous disodium phosphate and 1% sodium nitrate. Percentages are by mass. The calculator adjusts added water to preserve the batch mass and ion dose. This keeps your own calibration, so totals can differ from another published preset.</p>
-   <p>For example, the DIY Laurentide batch uses 0.053149 g of dry NaNO₃. Switching to a 1% stock gives 5.314918 g of stock and 84.738231 g of added water. The other weights stay the same. Use only one of these alternatives.</p>
+   <p>For example, DIY Laurentide uses 0.053149 g of dry NaNO₃. A 1% stock supplies that much salt in 5.314918 g of solution. The stock brings 5.261769 g of water with it, so the separate distilled water drops from 90 g to 84.738231 g. Both versions make 94.756 g of concentrate. Use only one form.</p>
   </section>
   <section id="ratios">
    <h2>${icon('sliders')}Recipe ratios</h2>
@@ -50,7 +64,7 @@ export function guide(){return `
   </section>
   <section id="water">
    <h2>${icon('water')}Base water &amp; reverse osmosis</h2>
-   <p>Both drinks use the same starting water. Choose distilled for a zero baseline. Choose known minerals for a bottle label or laboratory report. Enter ion values in mg/L, including the actual bicarbonate figure. A zero assumes no contribution.</p>
+   <p>Base water is the water in your cup before you add drops. It applies to both drinks in the mixer and leaves the concentrate recipe unchanged. Choose distilled for a zero baseline. Choose known minerals for a bottle label or laboratory report. Enter ion values in mg/L, including the actual bicarbonate figure. A zero assumes no contribution.</p>
    <p>For reverse osmosis, replace the example tap water values with your report. Enter your measured inlet and outlet total dissolved solids (TDS) and the TDS on the report. Rejection equals 1 − outlet ÷ inlet. The model scales the report by inlet TDS ÷ reported TDS, then applies rejection. It uses 66% of that rejection for silica. This is an estimate, since TDS alone cannot identify individual ions.</p>
    <p>For consistency with the spreadsheet, the water preview uses rounded factors of 4.115 for Mg, 2.495 for Ca and 0.82 for bicarbonate. The final drink uses 4.118, 2.497 and 0.82018.</p>
   </section>
@@ -67,13 +81,15 @@ export function guide(){return `
   </section>
   <section id="save">
    <h2>${icon('save')}Profiles &amp; backups</h2>
+   <p>The moon or sun switches themes. In <b>Settings</b> you can follow your device’s appearance, change precision and drop increments, hide empty ion rows or set defaults for new recipes.</p>
    <p><b>Save profile</b> keeps a named copy with notes in this browser. Saving in the mixer preserves both drinks, their dropper settings and the base water. You can also save a water profile separately. Loading a profile replaces the corresponding working draft. Saved snapshots stay unchanged until you explicitly update them.</p>
    <p><b>Import</b> accepts v2 workbook strings, including decimal commas and subscript formulas. <b>Recipe code</b> copies the current v2 string. These codes carry the six bottle settings and compound ratios. Dropwise keeps the full numerical precision. Workbook exports may round to eight decimals. Each workbook accepts the magnesium sulfate form listed in that sheet. A recipe with both forms is specific to Dropwise. Codes leave out global settings and notes.</p>
    <p>For another device, use <b>Profiles</b> and <b>Export all</b>, then import the JSON file there. It includes saved profiles, mineral shelf, global calculation settings and display preferences. Import merges profiles and minerals and restores the exported settings. Back up before clearing browser data or changing devices. There is no automatic cloud sync.</p>
   </section>
   <section id="credits">
    <h2>${icon('book')}Credits &amp; source</h2>
-   <p>Adapted from the <a href="https://docs.google.com/spreadsheets/d/1dU1Dx_KdGDZWtbQS4Q8RnI9QnLpDdtMg11umFWD_FVU/edit?usp=sharing" target="_blank" rel="noopener">Dropper Concentrate Ion Calculator and Recipe Creator</a> workbook family, copyright © 2025 Collin Arneson. On 25 December 2026, the linked master showed v1.5.11. This app uses the newer v1.5.13 weight formulas, including 212.137 for sodium metasilicate pentahydrate. The anhydrous sulfate option uses 120.37 from the other Round 2 sheet. Dropwise adds its own interface, mass solver, profiles and the checks described above.</p>
+   <p><b>Collin Arneson created the original concentrate recipes and the <a href="https://docs.google.com/spreadsheets/d/1dU1Dx_KdGDZWtbQS4Q8RnI9QnLpDdtMg11umFWD_FVU/edit?usp=sharing" target="_blank" rel="noopener">Dropper Concentrate Ion Calculator and Recipe Creator</a>.</b> Dropwise adapts his work for the web. It brings the original spreadsheet and <a href="#guide/recipes">Round 2 collections</a> together and adds guided weighing, profiles and the checks described above.</p>
+   <p>The original workbook is copyright © 2025 Collin Arneson. On 25 December 2026, the linked master showed v1.5.11. This app uses the newer v1.5.13 weight formulas, including 212.137 for sodium metasilicate pentahydrate. The anhydrous sulfate option uses 120.37 from the other Round 2 sheet.</p>
    <p>Dropwise is free software. You can redistribute and modify it under the <a href="LICENSE.txt" target="_blank" rel="noopener">GNU Affero General Public License, version 3</a>. It comes without warranty. DM Sans is included under the <a href="fonts/OFL.txt" target="_blank" rel="noopener">SIL Open Font License</a>.</p>
    <p>The included math audit covers the stored results, individual ingredients, mixtures and both drinks. The source download contains the report and runnable tests.</p>
    <a class="btn secondary" href="Dropwise-source.zip" download>Download source code</a> <a class="btn secondary" href="MATH-AUDIT.md" download>Math audit</a>
