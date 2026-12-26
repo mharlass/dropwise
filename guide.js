@@ -1,9 +1,16 @@
 import {icon} from './art.js'
+const sources={
+ calculator:'https://docs.google.com/spreadsheets/d/1dU1Dx_KdGDZWtbQS4Q8RnI9QnLpDdtMg11umFWD_FVU/edit?usp=sharing',
+ diy:'https://docs.google.com/spreadsheets/d/1Vm07yCvY7J1NCYsAK5FaaKn7W0HO7HAwCE0bjrQ2QBg/edit?gid=1237149400#gid=1237149400',
+ anhydrous:'https://docs.google.com/spreadsheets/d/1FXHO8cKcH5fmxyr_mFow8VGQnaoAA36OeuMwPhhdC40/edit',
+ notes:'https://decentespresso.com/dcamp/bookmarks#/message/582?c=6583'
+}
+
 export function guide(){return `
 <div class="page-top"><h1>Guide</h1><a class="btn secondary" href="#calculator">Calculator</a></div>
 <div class="guide">
  <aside class="card">
-  ${[['bottle','Water & final weight'],['cups','Drink impact'],['recipes','Collections & swaps'],['ratios','Recipe ratios'],['calibrate','Calibrate a dropper'],['compare','Compare drinks'],['water','Base water & RO'],['math','Calculation notes'],['save','Profiles & backups'],['credits','Credits & source']].map(([id,t])=>`<button data-action="jump:${id}">${t}</button>`).join('')}
+  ${[['bottle','Water & final weight'],['cups','Drink impact'],['recipes','Collections & swaps'],['ratios','Recipe ratios'],['calibrate','Calibrate a dropper'],['compare','Compare drinks'],['water','Base water & RO'],['math','Calculation notes'],['save','Profiles & backups'],['credits','Acknowledgements and sources']].map(([id,t])=>`<button data-action="jump:${id}">${t}</button>`).join('')}
  </aside>
  <article class="card reading">
   <section id="bottle">
@@ -40,9 +47,9 @@ export function guide(){return `
   </section>
   <section id="recipes">
    <h2>${icon('book')}Recipe collections</h2>
-   <p>The general v1.5.13 sheet has eight recipes, including Nordic Filter CaSiO3. The separate <a href="https://docs.google.com/spreadsheets/d/1Vm07yCvY7J1NCYsAK5FaaKn7W0HO7HAwCE0bjrQ2QBg/edit?gid=1237149400#gid=1237149400" target="_blank" rel="noopener">Round 2 DIY sheet</a> has the same version and four different presets. Use the DIY collection with MgSO₄·7H₂O (Epsom salt).</p>
-   <p>Tap the recipe name in the colored banner to open the picker. You can search by name, mineral or taste. Each Round 2 flask has a suggested pairing based on <a href="https://decentespresso.com/dcamp/bookmarks#/message/582?c=6583" target="_blank" rel="noopener">Collin’s notes on Decent Diaspora</a> (sign-in may be required). Treat these as starting points. Taste depends on the coffee, water and dose.</p>
-   <p>Use the <a href="https://docs.google.com/spreadsheets/d/1FXHO8cKcH5fmxyr_mFow8VGQnaoAA36OeuMwPhhdC40/edit" target="_blank" rel="noopener">anhydrous collection</a> only with MgSO₄ without crystal water. That beta uses the older v1.5.11 template. The two workbooks assign different drop masses to Espresso and Tethys. Each preset keeps its own values. Both editions use 90 g water and 5 ppm per nominal drop in 300 mL.</p>
+   <p>The general v1.5.13 sheet has eight recipes, including Nordic Filter CaSiO3. The separate <a href="${sources.diy}" target="_blank" rel="noopener">Round 2 DIY sheet</a> has the same version and four different presets. Use the DIY collection with MgSO₄·7H₂O (Epsom salt).</p>
+   <p>Tap the recipe name in the colored banner to open the picker. You can search by name, mineral or taste. Each Round 2 recipe includes a suggested drink pairing based on <a href="${sources.notes}" target="_blank" rel="noopener">Collin’s notes on Decent Diaspora</a> (sign-in may be required). Treat these as starting points. Taste depends on the coffee, water and dose.</p>
+   <p>Use the <a href="${sources.anhydrous}" target="_blank" rel="noopener">anhydrous collection</a> only with MgSO₄ without crystal water. That beta uses the older v1.5.11 template. The two workbooks assign different drop masses to Espresso and Tethys. Each preset keeps its own values. Both editions use 90 g water and 5 ppm per nominal drop in 300 mL.</p>
    <div class="table-wrap"><table><thead><tr><th>Recipe</th><th>DIY additions</th><th>Anhydrous additions</th></tr></thead><tbody>
    <tr><th>Laurentide v8.4</th><td>4.756284 g</td><td>3.770326 g</td></tr>
    <tr><th>Nordic v2.1</th><td>3.324030 g</td><td>2.723105 g</td></tr>
@@ -92,13 +99,28 @@ export function guide(){return `
    <p><b>Import</b> accepts v2 workbook strings, including decimal commas and subscript formulas. <b>Recipe code</b> copies the current v2 string. These codes preserve the spreadsheet’s six settings and compound ratios, including its legacy second volume. The current drink preview stays separate. Save a drink in the mixer to keep its volume and dose together. Dropwise keeps the full numerical precision. Workbook exports may round to eight decimals. Each workbook accepts the magnesium sulfate form listed in that sheet. A recipe with both forms is specific to Dropwise. Codes leave out global settings and notes.</p>
    <p>For another device, use <b>Profiles</b> and <b>Export all</b>, then import the JSON file there. It includes saved profiles, mineral shelf, global calculation settings and display preferences. Import merges profiles and minerals and restores the exported settings. Back up before clearing browser data or changing devices. There is no automatic cloud sync.</p>
   </section>
-  <section id="credits">
-   <h2>${icon('book')}Credits &amp; source</h2>
-   <p><b>Collin Arneson created the original concentrate recipes and the <a href="https://docs.google.com/spreadsheets/d/1dU1Dx_KdGDZWtbQS4Q8RnI9QnLpDdtMg11umFWD_FVU/edit?usp=sharing" target="_blank" rel="noopener">Dropper Concentrate Ion Calculator and Recipe Creator</a>.</b> Dropwise adapts his work for the web. It brings the original spreadsheet and <a href="#guide/recipes">Round 2 collections</a> together and adds guided weighing, profiles and the checks described above.</p>
-   <p>The original workbook is copyright © 2025 Collin Arneson. On 25 December 2026, the linked master showed v1.5.11. This app uses the newer v1.5.13 weight formulas, including 212.137 for sodium metasilicate pentahydrate. The anhydrous sulfate option uses 120.37 from the other Round 2 sheet.</p>
+  <section id="credits" aria-labelledby="credits-heading">
+   <h2 id="credits-heading" tabindex="-1">${icon('book')}Acknowledgements and sources</h2>
+   <p><strong>Collin Arneson</strong> created the original concentrate recipes and the spreadsheet calculator behind Dropwise. This web adaptation brings his 16 presets together and adds guided weighing, a mineral inventory and saved profiles.</p>
+   <h3>Original spreadsheets and tasting notes</h3>
+   <ul>
+    <li><a href="${sources.calculator}" target="_blank" rel="noopener">Dropper Concentrate Ion Calculator and Recipe Creator</a> · Eight original recipes</li>
+    <li><a href="${sources.diy}" target="_blank" rel="noopener">Round 2 DIY</a> · Four recipes with Epsom salt</li>
+    <li><a href="${sources.anhydrous}" target="_blank" rel="noopener">Round 2 Anhydrous</a> · Four recipes with anhydrous magnesium sulfate</li>
+    <li><a href="${sources.notes}" target="_blank" rel="noopener">Collin Arneson’s tasting notes on Decent Diaspora</a> · Sign-in may be required</li>
+   </ul>
+   <p class="copyright">Original workbook © 2025 Collin Arneson.</p>
+   <details>
+    <summary>Which workbook versions does Dropwise use?${icon('down',18)}</summary>
+    <p>The original calculator linked above showed v1.5.11 on 25 December 2026. Dropwise uses the v1.5.13 weight formulas, also used in Round 2 DIY. These include 212.137 for sodium metasilicate pentahydrate. The anhydrous recipes use 120.37 for magnesium sulfate from the Round 2 Anhydrous sheet. See <a href="#guide/recipes">Recipe collections</a> for a comparison.</p>
+   </details>
+   <h3>Dropwise source code and license</h3>
+   <p>The GitHub repository includes the app and its tests. The math audit compares the results with the original spreadsheets for individual minerals, mixtures and drinks.</p>
+   <div class="source-actions">
+    <a class="btn secondary" href="https://github.com/mharlass/dropwise" target="_blank" rel="noopener">Source code on GitHub</a>
+    <a class="btn secondary" href="MATH-AUDIT.md" download>Math audit</a>
+   </div>
    <p>Dropwise is free software. You can redistribute and modify it under the <a href="LICENSE.txt" target="_blank" rel="noopener">GNU Affero General Public License, version 3</a>. It comes without warranty. DM Sans is included under the <a href="fonts/OFL.txt" target="_blank" rel="noopener">SIL Open Font License</a>.</p>
-   <p>The GitHub repository contains the app, the math audit and the tests. The audit covers the stored results, individual ingredients, mixtures and both drinks.</p>
-   <a class="btn secondary" href="https://github.com/mharlass/dropwise" target="_blank" rel="noopener">Source code on GitHub</a> <a class="btn secondary" href="MATH-AUDIT.md" download>Math audit</a>
   </section>
  </article>
 </div>`}

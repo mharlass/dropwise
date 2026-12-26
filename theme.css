@@ -23,6 +23,18 @@
 .choice .line{flex-wrap:wrap;row-gap:4px}
 .choice .line .sub{margin-left:auto}
 .reading table{margin-top:16px}
+#credits h2,#credits h3{text-wrap:balance}
+#credits h3{margin-top:22px}
+#credits h3+p{margin-top:6px}
+#credits ul{padding-left:20px;margin:10px 0 0;line-height:1.55;color:var(--sub)}
+#credits li::marker{color:var(--blue)}
+#credits li,#credits .copyright{text-wrap:pretty}
+#credits .copyright{font-size:.9rem;color:var(--muted)}
+#credits details{margin-top:14px;border-bottom:1px solid var(--rule)}
+#credits details p{margin:0 0 16px}
+#credits summary{padding:14px 0}
+.source-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.source-actions .btn{margin:0}
 :root[data-theme=dark]{
  color-scheme:dark;--bg:#0a1323;--ink:#eef5ff;--muted:#a6bad3;--sub:#c0d0e6;
  --blue:#84b4ff;--deep:#a0c9ff;--soft:#203b60;--edge:#293e58;--rule:#283a51;
@@ -103,6 +115,8 @@
  background:linear-gradient(100deg,#123169,#17478a 50%,#0d526d);color:#f3f8ff
 }
 .creator-inner{display:flex;align-items:center;justify-content:flex-start;gap:11px}
+.creator-copy{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.creator-credit{font-weight:700;text-wrap:balance}
 .creator svg{flex-shrink:0}
 .creator:before{
  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
@@ -112,7 +126,7 @@
 @media(prefers-reduced-motion:no-preference){.creator:before{animation:ripple 20s linear infinite}}
 @keyframes ripple{0%{transform:translateX(-100%)}14%,100%{transform:translateX(100%)}}
 .creator strong{color:#99ffe2;white-space:nowrap;letter-spacing:-.01em}
-.creator-link{display:inline-block;font-size:.89rem;margin-left:7px;text-decoration:underline;text-underline-offset:3px}
+.creator-link{font-size:.89rem;text-decoration:underline;text-underline-offset:3px}
 .creator:hover .creator-link{color:#99ffe2}
 .creator:focus-visible{outline-offset:-4px}
 [data-theme=dark] .creator{background:linear-gradient(100deg,#142c53,#1a3e68,#11495e)}
@@ -369,7 +383,10 @@
 @media(max-width:580px){
  .creator{padding-block:7px;font-size:clamp(.79rem,4vw,.853rem)}
  .creator svg{display:none}
- .creator-link{display:block;margin-left:0;font-size:.81rem}
+ .creator-link{font-size:.81rem}
+ #credits h2{font-size:1.2rem}
+ .source-actions .btn{flex-grow:1}
+ footer{flex-wrap:wrap}
  .page-top{margin:18px 0 15px}
  .page-top h1{font-size:clamp(1.58rem,7.3vw,2rem)}
  .panel{padding-top:16px}

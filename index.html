@@ -19,26 +19,29 @@
   <link rel="preload" href="fonts/DMSans_700Bold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="fonts/DMSans_400Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css?v=20261226c">
-  <link rel="stylesheet" href="theme.css?v=20261226e">
+  <link rel="stylesheet" href="theme.css?v=20261226f">
 </head>
 <body>
   <header id="header"></header>
   <a class="creator" href="#guide/credits">
     <span class="creator-inner">
       <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="#9effde"><path d="M12 0C11 9 10 11 2 12c8 2 9 3 10 12 1-9 2-10 10-12C14 11 13 9 12 0Z"/><circle cx="20" cy="4" r="2"/><circle cx="3" cy="20" r="1.5"/></svg>
-      <span>original concentrate recipes by <strong>Collin Arneson</strong>. <span class="creator-link">Click here for more info.</span></span>
+      <span class="creator-copy">
+        <span class="creator-credit">Original concentrate recipes and calculator by <strong>Collin Arneson</strong>.</span>
+        <span class="creator-link">View acknowledgements and sources <span aria-hidden="true">→</span></span>
+      </span>
     </span>
   </a>
   <div id="storage" role="status" hidden></div>
   <main id="main"></main>
   <footer>
-    <a href="#guide/credits">About &amp; credits</a>
+    <a href="#guide/credits">Acknowledgements</a>
     <a href="https://github.com/mharlass/dropwise" target="_blank" rel="noopener" title="View the repository on GitHub in a new tab">Source code</a>
     <a href="LICENSE.txt" target="_blank" rel="noopener">AGPL-3.0</a>
   </footer>
   <dialog id="modal" aria-labelledby="modal-heading"></dialog>
   <div id="toast" aria-live="polite"></div>
   <input id="importfile" type="file" accept=".json,.txt,application/json,text/plain" hidden>
-  <script type="module" src="app.js?v=20261226e"></script>
+  <script type="module" src="app.js?v=20261226f"></script>
 </body>
 </html>

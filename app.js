@@ -2,7 +2,7 @@
 import {standard,ions,symbols,waterIons,defaultWater,compounds,fieldNames,ratioText as ratio,doseWeight,alternatives,switchForm,positive,nonnegative,sum,keyName,validName,validConstants,validRecipe,parseConfig,config,presets,calc,validWater,baseWater,drink} from './model.js'
 import {icon,gem,waves} from './art.js'
 import {readData,validPrefs,customRecipe,defaultPrefs} from './preferences.js'
-import {guide} from './guide.js?v=20261226d'
+import {guide} from './guide.js?v=20261226f'
 import {identity,flask,animateFlask} from './flasks.js?v=20261226e'
 
 const $=s=>document.querySelector(s)
@@ -118,6 +118,11 @@ function goto(to){
  if(dlg.open)close()
  if(location.hash==='#'+to)render(true);else location.hash=to
 }
+function jumpToGuide(id){
+ const section=document.getElementById(id)
+ section?.scrollIntoView({block:'start'})
+ section?.querySelector('h2[tabindex="-1"]')?.focus({preventScroll:true})
+}
 function render(scroll=false){
  if(dlg.open)close()
  if(!validRecipe(data.current))data.current=copy(lastValid.current)
@@ -133,7 +138,7 @@ function render(scroll=false){
  if(page==='profiles')profiles()
  if(page==='minerals')shelf()
  if(page==='guide')main.innerHTML=guide()
- if(scroll){window.scrollTo(0,0);if(page==='guide')document.getElementById(location.hash.split('/')[1])?.scrollIntoView()}
+ if(scroll){window.scrollTo(0,0);if(page==='guide')jumpToGuide(location.hash.split('/')[1])}
 }
 window.addEventListener('hashchange',()=>render(true))
 const saveButton=(kind='recipe')=>btn('save:'+kind,icon('save',18)+'Save profile','btn primary')
@@ -772,7 +777,7 @@ function act(action,el){
  switch(a){
   case 'close':close();break
   case 'animate':animateFlask(el);break
-  case 'jump':document.getElementById(k)?.scrollIntoView({block:'start'});break
+  case 'jump':jumpToGuide(k);break
   case 'to':goto(k);break
   case 'pick':picker();break
   case 'collection':
@@ -936,6 +941,13 @@ function act(action,el){
  }
 }
 document.addEventListener('click',e=>{
+ // Following the same Guide link twice doesn't trigger a hashchange.
+ const link=e.target.closest('a[href^="#guide/"]')
+ if(link&&link.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+  e.preventDefault()
+  jumpToGuide(link.hash.split('/')[1])
+  return
+ }
  const el=e.target.closest('button[data-action]')
  if(el)try{act(el.dataset.action,el)}catch(error){showError(error.message)}
 })
