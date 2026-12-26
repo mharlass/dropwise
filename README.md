@@ -62,7 +62,10 @@ From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1` and
 
 ## Verify and maintain
 
-Run `npm test` with Node.js 22 or newer, or run `node tests/verify.mjs` and `node tests/audit.mjs` separately. No dependency installation is needed. The test data is a numerical subset of the workbooks and contains no profile backups. Run `python3 package-source.py` after edits to refresh the **Source code** download. This script uses the Python standard library. Commit the new source archive together with the edits.
+Run `npm test` with Node.js 22 or newer, or run `node tests/verify.mjs` and `node tests/audit.mjs` separately. No dependency installation is needed. The test data is a numerical subset of the workbooks and contains no profile backups.
+The **Source code** links in the footer and guide open the [Dropwise repository](https://github.com/mharlass/dropwise). If you host a modified fork, point these links in `index.html` and `guide.js` at the repository for your version.
+
+Run `python3 package-source.py` after edits to refresh the optional source archive. This script uses the Python standard library. Commit the new archive together with the edits.
 
 | File | Purpose |
 | --- | --- |
@@ -75,7 +78,7 @@ Run `npm test` with Node.js 22 or newer, or run `node tests/verify.mjs` and `nod
 | `guide.js` | Standalone in-app documentation |
 | `styles.css`, `theme.css`, `art.js`, SVGs, `fonts/` | Layout, themes, icons, graphics and fonts |
 | `tests/` | Workbook fixtures, reference formula reader, regression tests and audit |
-| `Dropwise-source.zip` | Copy of the editable files provided for site visitors, excluding the archive itself |
+| `Dropwise-source.zip` | Optional snapshot of the editable files, excluding the archive itself |
 
 ## Credits and license
 

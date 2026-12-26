@@ -97,8 +97,8 @@ export function guide(){return `
    <p><b>Collin Arneson created the original concentrate recipes and the <a href="https://docs.google.com/spreadsheets/d/1dU1Dx_KdGDZWtbQS4Q8RnI9QnLpDdtMg11umFWD_FVU/edit?usp=sharing" target="_blank" rel="noopener">Dropper Concentrate Ion Calculator and Recipe Creator</a>.</b> Dropwise adapts his work for the web. It brings the original spreadsheet and <a href="#guide/recipes">Round 2 collections</a> together and adds guided weighing, profiles and the checks described above.</p>
    <p>The original workbook is copyright © 2025 Collin Arneson. On 25 December 2026, the linked master showed v1.5.11. This app uses the newer v1.5.13 weight formulas, including 212.137 for sodium metasilicate pentahydrate. The anhydrous sulfate option uses 120.37 from the other Round 2 sheet.</p>
    <p>Dropwise is free software. You can redistribute and modify it under the <a href="LICENSE.txt" target="_blank" rel="noopener">GNU Affero General Public License, version 3</a>. It comes without warranty. DM Sans is included under the <a href="fonts/OFL.txt" target="_blank" rel="noopener">SIL Open Font License</a>.</p>
-   <p>The included math audit covers the stored results, individual ingredients, mixtures and both drinks. The source download contains the report and runnable tests.</p>
-   <a class="btn secondary" href="Dropwise-source.zip?v=20261226c" download>Download source code</a> <a class="btn secondary" href="MATH-AUDIT.md" download>Math audit</a>
+   <p>The GitHub repository contains the app, the math audit and the tests. The audit covers the stored results, individual ingredients, mixtures and both drinks.</p>
+   <a class="btn secondary" href="https://github.com/mharlass/dropwise" target="_blank" rel="noopener">Source code on GitHub</a> <a class="btn secondary" href="MATH-AUDIT.md" download>Math audit</a>
   </section>
  </article>
 </div>`}

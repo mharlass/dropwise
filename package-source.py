@@ -1,4 +1,4 @@
-"""Refresh the source code link. Use --pages PATH to also create a ready-to-host ZIP."""
+"""Refresh the optional source archive. Use --pages PATH to also create a ready-to-host ZIP."""
 import argparse
 import io
 from pathlib import Path
