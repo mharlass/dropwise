@@ -1,8 +1,8 @@
 # Dropwise calculation audit
 
-**25 December 2026 · Workbook mode · 16 presets · 30 ingredient forms**
+**27 December 2026 · 16 presets · 30 workbook forms plus malic acid for preparation**
 
-All 16 preset weight lists match the stored worksheet results to their exported precision. The audit found **zero unexpected mismatches**. Four spreadsheet solubility formulas need special treatment, and there are three optional ion adjustments. Those differences are listed below. The checks verify calculations, not the suitability of a recipe for consumption.
+For all 16 presets, the finished compound weights match the stored worksheet results to their exported precision. The in-bottle option converts the malate weights into reactants as described [below](#in-bottle-preparation). The audit found **zero unexpected mismatches**. Four spreadsheet solubility formulas need special treatment, and there are three optional ion adjustments. Those differences are listed below. The checks verify calculations, not the suitability of a recipe for consumption.
 
 ## Which spreadsheet?
 
@@ -136,8 +136,35 @@ Chemistry references are [CIAAW chlorine](https://ciaaw.org/chlorine.htm) and Pu
 
 The RO and slurry models are estimates. Both modes retain the workbook’s treatment of carbonate as bicarbonate equivalents, phosphate as PO₄, and hydroxide outside KH. Ratio denominators of zero receive a readable 1:0 or 0:1. Both quantities zero give a dash. The calculations do not model pH, precipitation, interactions or the share of suspended solids delivered by a physical dropper.
 
+## In-bottle preparation
+
+Dropwise treats the workbook’s MgCO₃ and CaCO₃ rows as **dry weights**. The word “slurry” in the v2 keys identifies a suspension in the bottle. The table values assume uniform dispersion after shaking.
+
+The workbook specifies neutral malates. The preparation calculation in `preparation.js` starts with each target salt mass after the workbook's proton-binding correction. Dividing by the listed molar mass gives moles of salt. One mole of malic acid (134.0874 g) supplies one mole of each salt.
+
+| Salt | Target g/mol | Reactant per mole of acid | CO₂ released | Water formed |
+| --- | ---: | --- | ---: | ---: |
+| Magnesium malate | 156.38 | 1 × 84.31 g MgCO₃ | 1 mol | 1 mol |
+| Disodium malate | 178.05 | 2 × 84.007 g NaHCO₃ | 2 mol | 2 mol |
+| Dipotassium malate | 210.27 | 2 × 100.115 g KHCO₃ | 2 mol | 2 mol |
+
+1. Sum the acid for all targets. The workbook mass coefficients for both bicarbonates already represent two formula units each. A separately specified carbonate or bicarbonate remains a distinct portion for after the reaction.
+2. Multiply moles of CO₂ by 44.0095 g/mol. To close the balance despite the workbook's rounded masses, compute retained water as `acid + reacting minerals − malate salts − released CO₂`. The implied water mass differs from 18.01528 g/mol by less than 0.008 g/mol for each route.
+3. Subtract the retained water from the workbook water to get the weight to pour. If the user enters a poured weight, solve for the corresponding workbook water using the poured fraction for a unit batch.
+4. Check `poured water + all weighed ingredients − released CO₂ = workbook finished mass`. Only the finished compounds enter the ion, GH, KH and solubility calculations. This avoids counting the reacting minerals or applying the binding adjustment twice.
+
+| Preset | Pour (g) | Malic acid (g) | NaHCO₃ (g) | KHCO₃ (g) | Water formed (g) | CO₂ released (g) | Final with remaining ingredients (g) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original KH malate | 89.622037 | 1.406547 | 1.409943 | 0.420074 | 0.377963 | 0.923300 | 91.935301 |
+| DIY Espresso v2.6 | 89.882291 | 0.438029 | 0.548859 | 0 | 0.117709 | 0.287536 | 94.094229 |
+| Anhydrous Espresso v2.6 | 89.877417 | 0.456168 | 0.571587 | 0 | 0.122583 | 0.299442 | 93.735778 |
+
+The conversion assumes pure compounds, complete reaction, full gas release and no liquid lost. The magnesium route is a stoichiometric estimate for anhydrous MgCO₃. Basic or hydrated powder requires its own composition. The tests verify calculations only. They do not measure reaction completion, pH or the actual dose from a suspension.
+
+References include [Collin Arneson’s recipe notes](https://decentespresso.com/dcamp/bookmarks#/message/582?c=6583), [NIST malic acid](https://webbook.nist.gov/cgi/cbook.cgi?Name=malic+acid), [NIST carbon dioxide](https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389), the [carboxylic acid reactions with carbonates and bicarbonates](https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Supplemental_Modules_%28Organic_Chemistry%29/Carboxylic_Acids/Reactivity_of_Carboxylic_Acids/Simple_Reactions_of_Carboxylic_Acids_as_Acids) and the [FAO magnesium carbonate specification](https://www.fao.org/fileadmin/user_upload/jecfa_additives/docs/Monograph1/Additive-257.pdf).
+
 ## Reproduce the audit
 
 Run `npm test` from the extracted project with Node.js 22 or later. No package installation is required. The numeric references and formulas are in `tests/`. To refresh them with the same three exports, use Python 3.10 or later and run `python3 tests/extract.py general.xlsx round2-diy.xlsx round2-anhydrous.xlsx`. A changed source workbook may fail the version-difference assertions. Review the changed cells before accepting new fixtures.
 
-The formula reader in `tests/reference.mjs` supports the numeric expressions needed by these workbooks. It does not execute spreadsheet macros or general spreadsheet code. `tests/audit.mjs` drives the seeded comparisons. `tests/verify.mjs` covers the original regression cases, form swaps, parsing, calibration and migration of saved profiles.
+The formula reader in `tests/reference.mjs` supports the numeric expressions needed by these workbooks. It does not execute spreadsheet macros or general spreadsheet code. `tests/audit.mjs` drives the seeded comparisons. `tests/verify.mjs` covers the original regression cases, form swaps, parsing, calibration and migration of saved profiles. `preparation.test.mjs` covers both preparation methods for every preset and 672 additional mixtures. It combines seven malate selections with 16 subsets of spare carbonate and bicarbonate powders, three binding values and two ion modes.

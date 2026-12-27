@@ -10,28 +10,51 @@ export function guide(){return `
 <div class="page-top"><h1>Guide</h1><a class="btn secondary" href="#calculator">Calculator</a></div>
 <div class="guide">
  <aside class="card">
-  ${[['bottle','Water & final weight'],['cups','Drink impact'],['recipes','Collections & swaps'],['ratios','Recipe ratios'],['calibrate','Calibrate a dropper'],['compare','Compare drinks'],['water','Base water & RO'],['math','Calculation notes'],['save','Profiles & backups'],['credits','Acknowledgements and sources']].map(([id,t])=>`<button data-action="jump:${id}">${t}</button>`).join('')}
+  ${[['bottle','Water & final weight'],['malates','Powders & malates'],['cups','Drink impact'],['recipes','Collections & swaps'],['ratios','Recipe ratios'],['calibrate','Calibrate a dropper'],['compare','Compare drinks'],['water','Base water & RO'],['math','Calculation notes'],['save','Profiles & backups'],['credits','Acknowledgements and sources']].map(([id,t])=>`<button data-action="jump:${id}">${t}</button>`).join('')}
  </aside>
  <article class="card reading">
   <section id="bottle">
    <h2>${icon('flask')}How much water goes in the bottle?</h2>
-   <p><b>Weigh the distilled water once.</b> The finished weight includes that water plus every ingredient you add. For Laurentide v8.4 with Epsom salt, 90 g of distilled water and 4.756 g of minerals give you 94.756 g of concentrate. You’re done once all the ingredients are in.</p>
+   <p><b>Weigh the distilled water once.</b> For most recipes the finished weight is that water plus every ingredient you add. When you <a href="#guide/malates">make malates in the bottle</a>, some weight leaves as CO₂. Dropwise already deducts it. For Laurentide v8.4 with Epsom salt, 90 g of distilled water and 4.756 g of minerals give you 94.756 g of concentrate. You’re done once all the ingredients are in.</p>
    <div class="table-wrap"><table aria-label="Two ways to size a Laurentide batch"><thead><tr><th>Set this weight</th><th>Water</th><th>Minerals</th><th>Finished mix</th></tr></thead><tbody>
     <tr><th>90 g water</th><td>90.000 g</td><td>4.756 g</td><td>94.756 g</td></tr>
     <tr><th>90 g finished</th><td>85.482 g</td><td>4.518 g</td><td>90.000 g</td></tr>
    </tbody></table></div>
-   <p><b>Why the numbers vary.</b> The presets start with 80, 85 or 90 g of water. Those are batch sizes. Even with the same starting water, different blends require different weights of salts or stock solutions. A stock already contains water. Weigh the whole solution as listed.</p>
+   <p><b>Why the numbers vary.</b> The original presets use 80, 85 or 90 g of water to set the batch size. Any water formed while making malates counts toward that amount. Pour only the weight in <b>Distilled water</b>. Even with the same starting water, different blends require different weights of salts or stock solutions. A stock already contains water. Weigh the whole solution as listed.</p>
    <p><b>To make a smaller bottle</b>, change <b>Distilled water</b> or tap the pencil beside <b>Finished mix</b> in the <a href="#calculator">calculator</a>. Either choice scales all ingredient weights together and keeps each drop the same strength. If you enter a water weight, the finished weight can change with the recipe. If you set a finished weight instead, Dropwise adjusts the water to hit it.</p>
    <p>The <b>Bottle</b> settings you edit carry over when you choose a new preset. Other fields follow that preset. <b>Reset</b> restores the selected recipe and its bottle settings. Loading a saved profile or a recipe code uses the settings in that recipe.</p>
    <ol>
    <li>Select the exact forms you have under <a href="#minerals">My minerals</a>. The recipe menu shows missing ingredients and can filter to recipes you can make.</li>
-   <li>Choose <b>Start mixing</b>. Tare the empty bottle, add the listed water and weigh in each ingredient. The large number gives the individual weight. The running total applies if you tared only the empty bottle.</li>
+   <li>Choose <b>Start mixing</b>. Tare the empty bottle, add the listed water and weigh in each ingredient. The large number gives the individual weight. When a running total appears, it assumes you tared only the empty bottle. For recipes that release CO₂, weigh each ingredient separately.</li>
    <li>Leave room to shake. The scale measures grams and the bottle’s capacity is in milliliters. Concentrate density varies, so the numbers can differ.</li>
    </ol>
    <p><b>Check the label.</b> MgSO₄·7H₂O is Epsom salt. The water bound in that crystal affects the weight. A row marked 1% or 10% gives the weight of that prepared solution. Weighing the same amount of dry material would give 100 or 10 times as much salt.</p>
    <p><b>Rounding.</b> Dropwise calculates with full precision. Rounded rows can add up to a slightly different total. Use <b>Settings → Gram decimals</b> for more detail. Small ingredients under ten display increments appear in milligrams. Check your scale’s resolution before weighing.</p>
-   <p><b>Slurries</b> contain suspended solids. Mix thoroughly and shake again before each dose. Settling can change the dose. The solubility check compares individual ingredients with the sheet’s limits. It cannot predict reactions or precipitation in a mixture.</p>
+   <p><b>Suspended powders settle.</b> Shake a closed bottle before each dose. For <a href="#guide/malates">malate recipes</a>, let the CO₂ escape before fitting the dropper. The solubility check compares individual ingredients with the sheet’s limits. It cannot predict reactions or precipitation in a mixture.</p>
    <p>Use ingredients intended for food use and a scale that can resolve the indicated weights. Check the original units before mixing. The calculator models additions to a drink and does not establish safety for consumption or compatibility with an espresso machine. Never drink the concentrate directly.</p>
+  </section>
+  <section id="malates">
+   <h2 tabindex="-1">${icon('flask')}Carbonate powders and malic acid</h2>
+   <h3>Which form do I weigh?</h3>
+   <p><b>Magnesium carbonate (MgCO₃) and calcium carbonate (CaCO₃) go in dry.</b> Weigh the powder directly. The word “slurry” in a spreadsheet code describes the suspension that forms in the bottle. The powder can settle, so shake before each dose. The dose estimate assumes even dispersion.</p>
+   <p>For malate recipes, <b>In bottle</b> gives the weights of malic acid and the mineral that reacts with it. If you have the finished salts, choose <b>Ready-made</b> instead. The setting applies to all recipes, including the list of missing ingredients in <a href="#minerals">My minerals</a>.</p>
+   <h3>How to make the malates</h3>
+   <ol>
+    <li>Pour the listed distilled water and dissolve the malic acid. <b>Keep the bottle open and leave room for foam.</b></li>
+    <li>Weigh the other powder in the first group separately and add it in small portions. If there are several, add them one at a time. The malic acid weight covers all of them.</li>
+    <li>Let the CO₂ escape. <b>Wait until fizzing stops</b> before adding the remaining ingredients or fitting the dropper. A powder listed again is an extra portion that the recipe needs after the reaction.</li>
+   </ol>
+   <p><b>Round 2 DIY Espresso v2.6</b> calls for 0.582 g of disodium malate. To make it, start with <b>89.882 g water</b>, dissolve <b>0.438 g malic acid</b> and slowly add <b>0.549 g baking soda</b>. This produces about 0.118 g water, bringing the recipe water to 90 g. About 0.288 g of CO₂ escapes. Add the remaining ingredients, including 1.625 g of dry CaCO₃, for a finished weight of <b>94.094 g</b>. No top-up is needed.</p>
+   <h3>Building your own recipe</h3>
+   <p>Choose <b>Edit recipe → Add mineral</b> and search for “malic acid” with <b>In bottle</b> selected. Pick the combination that makes the malate you want. Enter a ratio for the finished malate. Dropwise calculates the two ingredients. Only enter a separate carbonate or bicarbonate ratio for a portion you want left over.</p>
+   <div class="table-wrap"><table aria-label="Reactants per mole of malic acid"><thead><tr><th>One mole of malic acid reacts with</th><th>Malate formed</th><th>CO₂ released</th></tr></thead><tbody>
+    <tr><th>2 mol NaHCO₃</th><td>Disodium malate</td><td>2 mol</td></tr>
+    <tr><th>2 mol KHCO₃</th><td>Dipotassium malate</td><td>2 mol</td></tr>
+    <tr><th>1 mol MgCO₃</th><td>Magnesium malate</td><td>1 mol</td></tr>
+   </tbody></table></div>
+   <p><b>Check your powder.</b> The magnesium calculation assumes pure, anhydrous MgCO₃. Basic or hydrated magnesium carbonate has a different composition. See the <a href="https://www.fao.org/fileadmin/user_upload/jecfa_additives/docs/Monograph1/Additive-257.pdf" target="_blank" rel="noopener">FAO specification</a>.</p>
+   <p>The weights assume complete reaction, full CO₂ release and no liquid lost. They estimate the salt amounts used in the original calculator. Dropwise counts the finished malate once in the drink. It does not predict pH or how much dissolves. See the <a href="https://webbook.nist.gov/cgi/cbook.cgi?Name=malic+acid" target="_blank" rel="noopener">malic acid reference</a> and <a href="MATH-AUDIT.md">calculation audit</a>.</p>
+   <a class="btn secondary" href="#calculator">Back to calculator</a>
   </section>
   <section id="cups">
    <h2>${icon('cup')}What will one drop do to my drink?</h2>
@@ -49,14 +72,15 @@ export function guide(){return `
    <h2>${icon('book')}Recipe collections</h2>
    <p>The general v1.5.13 sheet has eight recipes, including Nordic Filter CaSiO3. The separate <a href="${sources.diy}" target="_blank" rel="noopener">Round 2 DIY sheet</a> has the same version and four different presets. Use the DIY collection with MgSO₄·7H₂O (Epsom salt).</p>
    <p>Tap the recipe name in the colored banner to open the picker. You can search by name, mineral or taste. Each Round 2 recipe includes a suggested drink pairing based on <a href="${sources.notes}" target="_blank" rel="noopener">Collin’s notes on Decent Diaspora</a> (sign-in may be required). Treat these as starting points. Taste depends on the coffee, water and dose.</p>
-   <p>Use the <a href="${sources.anhydrous}" target="_blank" rel="noopener">anhydrous collection</a> only with MgSO₄ without crystal water. That beta uses the older v1.5.11 template. The two workbooks assign different drop masses to Espresso and Tethys. Each preset keeps its own values. Both editions use 90 g water and 5 ppm per nominal drop in 300 mL.</p>
+   <p>Use the <a href="${sources.anhydrous}" target="_blank" rel="noopener">anhydrous collection</a> only with MgSO₄ without crystal water. That beta uses the older v1.5.11 template. The two workbooks assign different drop masses to Espresso and Tethys. Each preset keeps its own values. Both editions use 90 g of recipe water and 5 ppm per nominal drop in 300 mL.</p>
    <div class="table-wrap"><table><thead><tr><th>Recipe</th><th>DIY additions</th><th>Anhydrous additions</th></tr></thead><tbody>
    <tr><th>Laurentide v8.4</th><td>4.756284 g</td><td>3.770326 g</td></tr>
    <tr><th>Nordic v2.1</th><td>3.324030 g</td><td>2.723105 g</td></tr>
    <tr><th>Espresso v2.6</th><td>4.094229 g</td><td>3.735778 g</td></tr>
    <tr><th>Tethys v6.4</th><td>3.672478 g</td><td>3.265826 g</td></tr>
    </tbody></table></div>
-   <p>These totals use the original settings. To replace one form in an existing recipe, open <b>Edit recipe → Swap form</b>. Supported pairs include the two magnesium sulfates, 10% sodium or potassium chloride, 1% anhydrous disodium phosphate and 1% sodium nitrate. Percentages are by mass. The calculator adjusts added water to preserve the batch mass and ion dose. This keeps your own calibration, so totals can differ from another published preset.</p>
+   <p>These are the workbook weights. The Espresso values include finished disodium malate. When you <a href="#guide/malates">make it in the bottle</a>, the acid and baking soda weigh more because they release CO₂ and form water. The finished mix weighs the same.</p>
+   <p> To replace one form in an existing recipe, open <b>Edit recipe → Swap form</b>. Supported pairs include the two magnesium sulfates, 10% sodium or potassium chloride, 1% anhydrous disodium phosphate and 1% sodium nitrate. Percentages are by mass. The calculator adjusts added water to preserve the batch mass and ion dose. This keeps your own calibration, so totals can differ from another published preset.</p>
    <p>For example, DIY Laurentide uses 0.053149 g of dry NaNO₃. A 1% stock supplies that much salt in 5.314918 g of solution. The stock brings 5.261769 g of water with it, so the separate distilled water drops from 90 g to 84.738231 g. Both versions make 94.756 g of concentrate. Use only one form.</p>
   </section>
   <section id="ratios">
@@ -89,14 +113,14 @@ export function guide(){return `
    <p><b>Chloride.</b> F51 counts both chloride ions, then uses 70.90 g/mol for each. Adjusted mode uses 35.45 per chloride and doubles the sheet’s 0.70585 CaCO₃ factor to 1.4117. This halves the added chloride in raw ppm. Measured base-water chloride stays intact. See <a href="https://ciaaw.org/chlorine.htm" target="_blank" rel="noopener">CIAAW</a>.</p>
    <p><b>Citrate salts.</b> B51, D51 and E51 give 1.5 times the metal contribution implied by AX10, AZ10 and BB10. Adjusted mode uses the number of metal ions in each formula unit. Magnesium citrate can therefore change GH. See the formulas for <a href="https://pubchem.ncbi.nlm.nih.gov/compound/6099959" target="_blank" rel="noopener">magnesium</a>, <a href="https://pubchem.ncbi.nlm.nih.gov/compound/6224" target="_blank" rel="noopener">sodium</a> and <a href="https://pubchem.ncbi.nlm.nih.gov/compound/13344" target="_blank" rel="noopener">potassium citrate</a>.</p>
    <p><b>Malate.</b> Adjusted mode uses the <a href="https://pubchem.ncbi.nlm.nih.gov/compound/160434" target="_blank" rel="noopener">malate dianion</a> at 132.07 g/mol in place of 133.08, and uses 100.0869 ÷ 132.07 as its CaCO₃ factor before applying proton binding. This can slightly change KH.</p>
-   <p>Both modes count carbonate as two bicarbonate equivalents, report disodium phosphate as PO₄, and leave hydroxide out of KH. Slurries assume even dispersion. These are models of the workbook’s quantities. They cannot predict what remains dissolved.</p>
+   <p>Both modes count carbonate as two bicarbonate equivalents, report disodium phosphate as PO₄, and leave hydroxide out of KH. Suspension estimates assume the powder is evenly dispersed. These are models of the workbook’s quantities. They cannot predict what remains dissolved.</p>
    <p><b>Solubility.</b> The checks use grams of dry compound per liter of added water. The app combines the dry and stock forms of each salt. It uses weighed sodium nitrate mass in place of the workbook’s ratio cell. The 50 mg/L nitrate alert uses the <a href="https://www.ncbi.nlm.nih.gov/books/NBK579460/table/ch12.tab106/" target="_blank" rel="noopener">WHO drinking-water guideline</a> as a reference, without certifying a drink’s safety.</p>
   </section>
   <section id="save">
    <h2>${icon('save')}Profiles &amp; backups</h2>
    <p>The moon or sun switches themes. In <b>Settings</b> you can follow your device’s appearance, change precision and drop increments, hide empty ion rows or set defaults for new recipes.</p>
    <p><b>Save profile</b> keeps a named copy with notes in this browser. Saving in the mixer preserves both drinks, their dropper settings and the base water. You can also save a water profile separately. Loading a profile replaces the corresponding working draft. Saved snapshots stay unchanged until you explicitly update them.</p>
-   <p><b>Import</b> accepts v2 workbook strings, including decimal commas and subscript formulas. <b>Recipe code</b> copies the current v2 string. These codes preserve the spreadsheet’s six settings and compound ratios, including its legacy second volume. The current drink preview stays separate. Save a drink in the mixer to keep its volume and dose together. Dropwise keeps the full numerical precision. Workbook exports may round to eight decimals. Each workbook accepts the magnesium sulfate form listed in that sheet. A recipe with both forms is specific to Dropwise. Codes leave out global settings and notes.</p>
+   <p><b>Import</b> accepts v2 workbook strings, including decimal commas and subscript formulas. <b>Recipe code</b> copies the current v2 string. These codes preserve the spreadsheet’s six settings and compound ratios, including its legacy second volume. The current drink preview stays separate. Save a drink in the mixer to keep its volume and dose together. Dropwise keeps the full numerical precision. Workbook exports may round to eight decimals. Each workbook accepts the magnesium sulfate form listed in that sheet. A recipe with both forms is specific to Dropwise. Malate recipes store the finished salt ratios and total recipe water. The <b>Malates</b> setting determines which ingredients you weigh when you load them. Codes leave out global settings and notes.</p>
    <p>For another device, use <b>Profiles</b> and <b>Export all</b>, then import the JSON file there. It includes saved profiles, mineral shelf, global calculation settings and display preferences. Import merges profiles and minerals and restores the exported settings. Back up before clearing browser data or changing devices. There is no automatic cloud sync.</p>
   </section>
   <section id="credits" aria-labelledby="credits-heading">

@@ -8,10 +8,10 @@ root=Path(__file__).resolve().parent
 flat=(root/'index.html').is_file()
 web=root if flat else root/'dist'
 assets=['.nojekyll','index.html','app.js','art.js','flasks.js','guide.js','model.js',
-        'preferences.js','recipes.js','styles.css','theme.css','drop.svg','bottle.svg',
+        'preferences.js','preparation.js','recipes.js','styles.css','theme.css','drop.svg','bottle.svg',
         'fonts/DMSans_400Regular.ttf','fonts/DMSans_700Bold.ttf','fonts/OFL.txt',
         'MATH-AUDIT.md','LICENSE.txt']
-project=['README.md','package.json','package-source.py','tests/extract.py','tests/verify.mjs',
+project=['README.md','preparation.test.mjs','package.json','package-source.py','tests/extract.py','tests/verify.mjs',
          'tests/reference.mjs','tests/audit.mjs','tests/formulas.json','tests/values1.json',
          'tests/values2.json','tests/general.json','tests/diy.json','tests/anhydrous.json']
 files={path:(web/path).read_bytes() for path in assets}
@@ -28,7 +28,7 @@ def archive():
     stream=io.BytesIO()
     with ZipFile(stream,'w') as z:
         for path,body in sorted(files.items()):
-            info=ZipInfo(path,(2026,12,26,0,0,0))
+            info=ZipInfo(path,(2026,12,27,0,0,0))
             info.external_attr=0o100644<<16
             z.writestr(info,body,compress_type=ZIP_DEFLATED,compresslevel=9)
     return stream.getvalue()

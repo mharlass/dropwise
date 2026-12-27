@@ -1,7 +1,7 @@
 import {positive,emptyRecipe} from './model.js'
-const defaultPrefs={theme:'system',digits:3,step:1,compact:false,volume:300,water:85,alt:60,nominal:.074,target:4}
+const defaultPrefs={theme:'system',readyMalates:false,digits:3,step:1,compact:false,volume:300,water:85,alt:60,nominal:.074,target:4}
 function validPrefs(p){
- return p&&['system','dark','light'].includes(p.theme)&&[2,3,4,5].includes(p.digits)&&[.25,.5,1,2].includes(p.step)&&typeof p.compact==='boolean'&&['volume','water','alt','nominal','target'].every(k=>positive(p[k]))
+ return p&&(p.readyMalates===undefined||typeof p.readyMalates==='boolean')&&['system','dark','light'].includes(p.theme)&&[2,3,4,5].includes(p.digits)&&[.25,.5,1,2].includes(p.step)&&typeof p.compact==='boolean'&&['volume','water','alt','nominal','target'].every(k=>positive(p[k]))
 }
 function readData(str){
  // Append the new anhydrous MgSO4 slot in recipes and every nested mixer.

@@ -471,3 +471,41 @@
  #impact-metrics>div:not(.notice){padding:9px}
  .pick-option .choice .line strong{width:100%}
 }
+
+/* Ingredients for in-bottle malate preparation */
+.malate-toggle{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:15px 0 0}
+.malate-toggle .seg button{height:32px}
+.malate-toggle a{display:inline-flex;align-items:center;gap:5px;font-size:.88rem}
+.malate-toggle a:hover{text-decoration:underline}
+.malate-stage{margin-top:16px;border:1px solid var(--edge);background:var(--bg);border-radius:16px;padding:17px 20px}
+.malate-stage h3,.rest-title{display:flex;gap:8px;align-items:center;font-size:1rem}
+.malate-stage h3 .icon,.vent-line .icon,.powder-note .icon{color:var(--blue)}
+.malate-stage p,.reaction-water,.powder-note,.vent-line{font-size:.91rem;line-height:1.48;color:var(--sub)}
+.malate-stage p,.reaction-water{margin-top:7px}
+.malate-stage .ingredients,.rest-title+.ingredients{margin-top:6px}
+.malate-stage .ingredients{grid-auto-flow:row;grid-template-rows:auto;column-gap:2.5%}
+@media (min-width:1100px){.malate-stage .ingredients:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
+.malate-stage .ingredient{border-color:var(--edge)}
+.malate-stage .ingredient:hover{background:var(--soft)}
+.reaction-math{border:0}
+.reaction-math summary{font-size:.88rem;color:var(--blue);padding:12px 0 0;justify-content:flex-start}
+.reaction-math summary .icon{margin-left:0}
+.powder-note,.vent-line{display:flex;align-items:flex-start;gap:8px;margin-top:12px}
+.powder-note .icon,.vent-line .icon{margin-top:2px}
+.rest-title{margin:21px 0 0}
+#weigh-out .small-tag .badge{position:static}
+.part .item-info small{overflow-wrap:anywhere}
+.focus-step>strong{font-size:clamp(1.95rem,9vw,2.8rem);overflow-wrap:anywhere}
+@media(max-width:580px){
+ .malate-stage{padding:13px 12px;border-radius:13px}
+ .malate-toggle{gap:7px 10px;font-size:.9rem}
+ .malate-toggle a,.malate-stage p,.reaction-water,.powder-note,.vent-line,.reaction-math summary{font-size:.84rem}
+ .malate-toggle .seg button{padding-inline:8px}
+ .malate-stage .ingredient{gap:7px}
+ .malate-stage .ingredient .gem{width:20px}
+ .malate-stage .item-info b{font-size:.87rem}
+ .ingredient .badge{max-width:100%;white-space:normal}
+ .ingredient .small-tag{margin-left:0;gap:3px}
+ .ingredient .small-tag:not(:empty){display:flex;margin-top:3px}
+ .malate-toggle .seg{flex-shrink:0}
+}
