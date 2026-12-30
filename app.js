@@ -1,9 +1,10 @@
-// Dropwise • AGPL-3.0 • Updated 2026-12-27. Adapted from Collin Arneson's v1.5.13 © 2025
-import {standard,ions,symbols,waterIons,defaultWater,compounds,fieldNames,ratioText as ratio,doseWeight,alternatives,switchForm,positive,nonnegative,sum,keyName,validName,validConstants,validRecipe,parseConfig,config,presets,calc,validWater,baseWater,drink} from './model.js'
+// Dropwise • AGPL-3.0 • Updated 2026-12-30. Adapted from Collin Arneson's v1.5.13 © 2025
+import {standard,ions,symbols,waterIons,defaultWater,compounds,fieldNames,ratioText as ratio,doseWeight,alternatives,switchForm,positive,nonnegative,sum,keyName,validName,validConstants,validRecipe,parseConfig,config,presets,calc,validWater,baseWater,drink,compareDrink,validPin} from './model.js?v=20261230a'
+import {latest,versionName,workbooks,appVersion,revisions,pinBody,unpinBody,migrateProfiles,calculationKey} from './versions.js?v=20261230a'
 import {icon,gem,waves} from './art.js'
-import {readData,validPrefs,customRecipe,defaultPrefs} from './preferences.js?v=20261227a'
-import {guide} from './guide.js?v=20261227a'
-import {acid,materials,routes,required,prepare,hasMalates,withPouredWater} from './preparation.js?v=20261227a'
+import {readData,validPrefs,customRecipe,defaultPrefs} from './preferences.js?v=20261230a'
+import {guide} from './guide.js?v=20261230a'
+import {acid,materials,routes,required,prepare,hasMalates,withPouredWater} from './preparation.js?v=20261230a'
 import {identity,flask,animateFlask} from './flasks.js?v=20261226e'
 
 const $=s=>document.querySelector(s)
@@ -53,7 +54,7 @@ const fresh=()=>({current:copy(presets[8]),original:copy(presets[8]),prefs:copy(
 let data=fresh(), page='',modalType='',editor=null,checked=new Set(),tab='all',unitView='raw',step=0,toastTimer,workingWater,workingSettings,workingPrefs,calibration={drops:50,g:2.961},pendingSave,lastFocus
 const storeKey='dropwise-v1'
 function validMixer(m){
- return m&&validWater(m.water)&&Array.isArray(m.volumes)&&m.volumes.length===2&&m.volumes.every(positive)&&Array.isArray(m.rows)&&m.rows.every(x=>x&&validRecipe(x.recipe)&&Array.isArray(x.drops)&&x.drops.length===2&&x.drops.every(nonnegative))
+ return m&&validPin(m.calculation)&&validWater(m.water)&&Array.isArray(m.volumes)&&m.volumes.length===2&&m.volumes.every(positive)&&Array.isArray(m.rows)&&m.rows.every(x=>x&&validRecipe(x.recipe)&&Array.isArray(x.drops)&&x.drops.length===2&&x.drops.every(nonnegative))
 }
 function validProfile(p){
  return p&&typeof p.id==='string'&&/^[a-z0-9]+$/i.test(p.id)&&validName(p.name)&&typeof p.notes==='string'&&typeof p.date==='string'&&
@@ -67,15 +68,28 @@ function storageWarning(){
  $('#storage').hidden=false
  $('#storage').textContent='Local storage is unavailable or full. Export your profiles before closing this page.'
 }
+let storageReadOnly=false
 try{
  const saved=localStorage.getItem(storeKey)
- if(saved){const loaded=readData(saved);loaded.prefs??=copy(defaultPrefs);if(goodData(loaded))data=loaded;else storageWarning()}
-}catch{storageWarning()}
+ if(saved){
+  const loaded=readData(saved)
+  loaded.prefs??=copy(defaultPrefs)
+  if(!goodData(loaded))throw Error('Unsupported saved data')
+  data=migrateProfiles(loaded,standard)
+ }
+}catch{
+ // A cached build might not recognize a newer spreadsheet revision.
+ // Never replace a collection we couldn't read with an empty one.
+ storageReadOnly=true
+ $('#storage').hidden=false
+ $('#storage').textContent='Dropwise couldn’t load your browser data. Your saved profiles are untouched. Refresh to check for updates. Export any new profiles before closing this tab.'
+}
 const validSample=q=>q&&positive(q.volume)&&nonnegative(q.drops)
 if(!validSample(data.sample))data.sample={volume:data.current.volume,drops:1}
 if(!data.bottle||typeof data.bottle!=='object'||Array.isArray(data.bottle))data.bottle={}
 let lastValid = copy(data)
 function persist(){
+ if(storageReadOnly)return false
  try{
   // A partially typed number on one screen must not prevent saves on another.
   const snapshot={...data}
@@ -119,7 +133,14 @@ function download(file,str){
  const a=document.createElement('a');a.href=url;a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)
 }
 const nav=[['calculator','calculator','Calculator'],['mixer','cup','Drink mixer'],['profiles','folder','Profiles'],['guide','book','Guide']]
+const activeSettings=r=>r.calculation??data.settings
+function banner(){
+ const body=page==='mixer'?data.mixer:page==='calculator'?data.current:{}
+ $('#sheet-version').textContent='Spreadsheet '+revisions(body,data.settings)
+ $('#app-version').textContent='Dropwise v'+appVersion
+}
 function header(){
+ banner()
  const dark=syncTheme()
  $('#header').innerHTML=`<div class="topbar"><a class="brand" href="#calculator"><img src="drop.svg" alt="" width="39" height="41">Dropwise</a>
  <nav>${nav.map(([key,sym,title])=>`<a href="#${key}" ${page===key?'aria-current="page"':''}>${icon(sym,19)}${title}</a>`).join('')}</nav>
@@ -157,6 +178,7 @@ const importBtn=()=>btn('import',icon('upload',18)+'Import','btn secondary')
 const blockTitle=(n,title,actions='')=>`<div class="line block-title"><h2><span class="step-index">${n}</span>${title}</h2><div class="actions">${actions}</div></div>`
 const tasteLine=info=>`<div class="flavor">${info.taste}</div><div class="pairing">${icon('cup',17)}<span>${info.index<0?info.pair:'Best for '+info.pair[0].toLowerCase()+info.pair.slice(1)}</span></div>`
 function calculator(){
+ banner()
  if(!validSample(data.sample))data.sample=copy(lastValid.sample)
  const r=data.current,f=identity(r)
  main.innerHTML=sectionTitle('Concentrate calculator',importBtn()+saveButton())+`
@@ -294,15 +316,15 @@ function updateBatch(){
 // The recipe's volume and target define its concentration. Only sample.volume
 // controls dilution in the drink preview. This never updates the weighing list.
 function updateImpact(batch){
- const {volume,drops}=data.sample,r=data.current
+ const {volume,drops}=data.sample,r=data.current,s=activeSettings(r)
  const output=$('#impact-metrics'),insights=$('#insights')
  let b,a,base,increment
  try{
   b=batch||calc(r,data.settings)
   if(!validSample(data.sample))throw Error('Use a positive volume and zero or more drops.')
   base=baseWater(data.mixer.water)
-  a=drink([{batch:b,drops}],volume,base.water,data.settings)
-  increment=drink([{batch:b,drops}],volume,ions.map(()=>0),data.settings)
+  a=drink([{batch:b,drops}],volume,base.water,s)
+  increment=drink([{batch:b,drops}],volume,ions.map(()=>0),s)
  }catch(e){output.innerHTML=notice(e.message);insights.innerHTML='';return}
  const kept=insights.querySelector('details')?.open
  const perUnit=r.target*r.volume/volume*b.correction
@@ -311,7 +333,7 @@ function updateImpact(batch){
  const dose=doseWeight(r,drops)
  insights.innerHTML=`
  <div class="impact-foot"><div><b>${fmt(dose,6)} g concentrate</b> in ${fmt(volume,5)} mL
- <small>GH and KH include base water · ppm as CaCO₃${data.settings.adjusted?' · Adjusted':''} · <a href="#guide/cups">How dilution works</a></small></div>
+ <small>GH and KH include base water · ppm as CaCO₃${s.adjusted?' · Adjusted':''} · <a href="#guide/cups">How dilution works</a></small></div>
  ${btn('use',icon('cup',17)+'Send to mixer','btn mix-btn')}</div>
  ${a.raw[7]>50?notice('Estimated nitrate exceeds 50 mg/L. Check your base water, stock strength and dose.'):''}
  ${detail('Ion breakdown',`<p class="caption">This dose adds ${fmt(increment.gh,4)} ppm GH and ${fmt(increment.kh,4)} ppm KH as CaCO₃. The totals include the base water.</p>
@@ -328,7 +350,8 @@ function detail(title,body,extra=''){return `<details><summary>${title}${extra}$
 function ionNote(a,b){
  const two=!!b;b??=a
  const cl=a.raw[4]||b.raw[4],cit=a.raw[10]||b.raw[10],mal=a.raw[9]||b.raw[9]
- if(data.settings.adjusted)return `<p class="caption model-note">Adjusted ion estimates · <a href="#guide/math">Calculation notes</a></p>`
+ if(two&&mixedSettings(data.mixer))return '<p class="caption model-note">Each concentrate uses its own saved calculation settings. <a href="#guide/versions">How versions work</a></p>'
+ if(activeSettings(two?data.mixer:data.current).adjusted)return `<p class="caption model-note">Adjusted ion estimates · <a href="#guide/math">Calculation notes</a></p>`
  if(!cl&&!cit&&!mal)return ''
  const affected=[cl?'chloride':'',cit?'citrate metals':'',mal?'malate':''].filter(Boolean).join(', ')
  return `<p class="caption model-note">Workbook values for ${affected}. ${cl?`Adjusted Cl⁻ is <b>${fmt(a.elementalCl,4)}</b>${two?` and <b>${fmt(b.elementalCl,4)} ppm</b>, respectively`:' ppm'}. `:''}${btn('settings','Ion settings','text-btn')} · <a href="#guide/math">Why they differ</a></p>`
@@ -580,6 +603,23 @@ function measurement(){
  $('#measured').innerHTML=positive(m)&&Number.isInteger(calibration.drops)&&positive(calibration.drops)?`<b>${fmt(m,8)} g/drop</b>`:'Enter a whole number of drops and a positive weight.'
  return m
 }
+function workbookControls(s){
+ const id=s.revision??'auto'
+ const options=[['auto','Latest verified ('+versionName(latest)+')'],...Object.keys(workbooks).map(k=>[k,versionName(k)+(k===latest?' · Fixed':' · Legacy')])]
+ const current=page==='calculator'?data.current:page==='mixer'?data.mixer:null
+ const pinned=current&&(current.calculation||current.rows?.some(row=>row.recipe.calculation))
+ return detail('Calculations',`
+  <label class="version-field" for="workbook-version">Spreadsheet version for new recipes</label>
+  <select id="workbook-version" aria-describedby="version-help">${options.map(([k,label])=>`<option value="${k}" ${k===id?'selected':''}>${label}</option>`).join('')}</select>
+  <p class="caption" id="version-help" aria-live="polite">${versionHelp(id)}</p>
+  ${pinned?`<div class="pinned-settings"><b>Saved calculations · ${revisions(current,data.settings)}</b>
+    <label><input id="use-defaults" type="checkbox"> Use these settings on a new copy of this ${page==='mixer'?'comparison':'concentrate'}</label></div>`:''}
+  <a class="version-more" href="#guide/versions">Spreadsheet version history ${icon('right',15)}</a>`)
+}
+function versionHelp(id){
+ const message=id==='auto'?'New recipes follow the latest spreadsheet verified in Dropwise.':id===latest?'Stay on this version when a newer one becomes available.':'For reproducing older calculations. This version uses the old sodium metasilicate factor.'
+ return message+' Saved profiles keep their original calculations.'
+}
 function settings(reset=false){
  workingSettings=copy(reset?standard:data.settings)
  workingPrefs={...copy(reset?defaultPrefs:data.prefs),unit:reset?'g':data.unit}
@@ -597,8 +637,9 @@ function showSettings(){
  ${line('compact','Ion rows',[['all','All'],['used','Hide zeros']],p.compact?'used':'all')}
  ${line('adjusted','Ion estimates',[['sheet','Workbook'],['adjusted','Adjusted']],s.adjusted?'adjusted':'sheet')}
  <p class="caption">Adjusted uses the weighed salts to calculate chloride, citrate metals and malate. Both modes use the same weights. <a href="#guide/math">Calculation notes</a></p>
+ ${workbookControls(s)}
  ${detail('New recipe defaults',`<div class="fields">${field('Distilled water','pref.water',p.water,'g')}${field('Target per drop','pref.target',p.target,'ppm')}${field('Calibration volume','pref.volume',p.volume,'mL')}${field('Drop mass','pref.nominal',p.nominal,'g/drop')}</div><p class="caption">Applies only when you start a new recipe.</p>`)}
- ${detail('Advanced chemistry',`<p class="caption">Effective proton binding sites and silica stock strength for all recipes.</p>
+ ${detail('Advanced chemistry',`<p class="caption">Effective proton binding sites and silica stock strength for unsaved recipes. Saved profiles keep their own values.</p>
  <div class="fields">${field('Malate','s.mal',s.mal,'of 2')}${field('Citrate','s.cit',s.cit,'of 3')}${field('Phosphate','s.phos',s.phos,'of 3')}${field('Colloidal silica','s.silica',s.silica,'ppm')}</div>`)}
  </div>${formEnd('Apply settings','apply-settings','check',btn('reset-settings',icon('reset',16)+'Defaults','text-btn muted'))}`)
 }
@@ -659,12 +700,12 @@ function saveDialog(kind,asCopy=false){
   if(kind==='water')baseWater(body)
   if(kind==='drink')results(body)
  }catch(e){if(dlg.open)showError(e.message);else toast(e.message);return}
- pendingSave={kind,id:previous?.id,body:copy(body)}
+ pendingSave={kind,id:previous?.id,body:pinBody(kind,copy(body),data.settings)}
  popup('save',previous?'Update profile':'Save profile',`
  <div class="stack">
  <label class="field"><span>Profile name</span><span class="input"><input id="save-name" maxlength="100" autocomplete="off" placeholder="e.g. Morning espresso" value="${safe(kind==='recipe'?body.name:previous?.name||'')}"></span></label>
  <label class="field"><span>Notes (optional)</span><span class="control"><textarea rows="3" maxlength="3000" id="notes" placeholder="Coffee, taste, or mixing notes">${safe(previous?.notes||'')}</textarea></span></label></div>
- <p class="caption">${kind==='recipe'?'Saves this concentrate and its dropper settings.':kind==='drink'?'Saves both drinks, their concentrates and base water.':'Saves the water inputs and applies them to both drinks.'} Profiles stay in this browser.</p>
+ <p class="caption">${kind==='recipe'?'Saves this concentrate, dropper settings, spreadsheet version and chemistry.':kind==='drink'?'Saves both drinks, concentrates, base water and calculation settings.':'Saves the water inputs and applies them to both drinks.'} Profiles stay in this browser.</p>
  ${formEnd(previous?'Update profile':'Save profile','confirm-save','save',previous?btn('save-copy','Save as new','btn secondary'):'')}`)
  $('#save-name').focus();$('#save-name').select()
 }
@@ -677,7 +718,7 @@ function saveProfile(asCopy=false){
  if(kind==='recipe')body.name=name
  data.profiles=[profile,...data.profiles.filter(p=>p.id!==profile.id)]
  if(kind==='recipe'){data.current=copy(body);data.original=copy(body);data.currentId=profile.id}
- if(kind==='drink')data.mixId=profile.id
+ if(kind==='drink'){data.mixer=copy(body);data.mixId=profile.id}
  if(kind==='water')data.mixer.water=copy(body)
  const saved=persist()
  close();render();toast(saved?(overwrite?'Profile updated':'Profile saved'):'Saved in this tab only. Export a backup.')
@@ -688,7 +729,7 @@ function profileCard(p){
  const caption=kind==='recipe'?`${grams(displayedWater(body))} distilled water · ${fmt(body.volume*body.target/body.nominal,2)} ppm per ratio unit as CaCO₃`:kind==='drink'?`A ${fmt(body.volumes[0])} mL · B ${fmt(body.volumes[1])} mL · ${modeName[body.water.mode]}`:modeName[body.mode]
  return `<article data-filter="${safe(keyName(name+notes+(kind==='recipe'?recipeKeywords(body):'')))}" class="card profile-card">
   <div class="line"><span class="type">${icon(sym,18)}${groups[kind]}</span>${ib('ask-delete:'+id,'trash','Delete '+name)}</div>
-  <h2>${safe(name)}</h2><p class="caption">${caption}</p>
+  <h2>${safe(name)}</h2><p class="caption">${caption}${kind==='water'?'':' · Spreadsheet '+revisions(body,data.settings)}</p>
   ${kind==='recipe'?`<div class="tags">${recipeTags(body)}</div>`:kind==='drink'?`<div class="tags">${body.rows.map(row=>`<span class="tag">${safe(row.recipe.name)} × ${fmt(row.drops[0])} / ${fmt(row.drops[1])}</span>`).join('')}</div>`:''}
   ${notes?`<p class="notes">${safe(notes)}</p>`:''}
   <div class="profile-actions">${btn('load:'+id,kind==='water'?'Apply water':'Load profile','btn mix-btn')}${kind==='recipe'?ib('profile-code:'+id,'copy','Copy recipe code'):''}${ib('export:'+id,'import','Download profile')}</div>
@@ -733,6 +774,7 @@ function importData(input){
  let pack
  try{pack=readData(str)}catch{throw Error('This is not a valid JSON backup.')}
  if(!pack||pack.dropwise!==1||(pack.prefs&&!validPrefs(pack.prefs))||!Array.isArray(pack.profiles)||!pack.profiles.every(validProfile)||!validShelf(pack.shelf??null)||(pack.settings&&!validConstants(pack.settings)))throw Error('Check the file. Expected a Dropwise backup or v2 recipe code.')
+ migrateProfiles(pack,standard)
  const list=copy(data.profiles);let added=0
  for(const p of pack.profiles){
   if(list.some(x=>x.kind===p.kind&&x.name===p.name&&x.notes===p.notes&&JSON.stringify(x.body)===JSON.stringify(p.body)))continue
@@ -753,14 +795,19 @@ function importData(input){
 
 
 // Two drinks share the base water, as in the two Calculator columns.
+function mixedSettings(m){
+ const key=calculationKey(activeSettings(m))
+ return m.rows.some(row=>calculationKey(activeSettings(row.recipe))!==key)
+}
 function results(m){
  if(!validMixer(m))throw Error('Use positive drink volumes, valid water values and nonnegative drop counts.')
  const {water}=baseWater(m.water)
  const batches=m.rows.map(row=>calc(row.recipe,data.settings))
- return m.volumes.map((v,j)=>drink(batches.map((batch,i)=>({batch,drops:m.rows[i].drops[j]})),v,water,data.settings))
+ return m.volumes.map((v,j)=>compareDrink(batches.map((batch,i)=>({batch,drops:m.rows[i].drops[j]})),v,water,activeSettings(m)))
 }
 function mixer(){
- const m=data.mixer
+ banner()
+ const m=data.mixer,mixed=mixedSettings(m)
  main.innerHTML=sectionTitle('Drink mixer',btn('water',icon('water',19)+'Base water','btn secondary')+saveButton('drink'))+
  `<article class="card mixer-card">
  <div class="line mix-head">${heading('pipette','Concentrates')}${btn('pick',icon('plus',17)+'Add concentrate','text-btn')}</div>
@@ -770,7 +817,7 @@ function mixer(){
  ${m.volumes.map((v,i)=>field(`Drink ${i?'B':'A'} · volume`,'vol.'+i,v,'mL')).join('')}</div>
  ${m.rows.map(({recipe:r,drops},i)=>`
  <div class="mix-grid dose-row">
- <div class="dose-label"><div class="item-info"><b>${safe(r.name)}</b><small>${fmt(r.measured,6)} g/drop</small></div>
+ <div class="dose-label"><div class="item-info"><b>${safe(r.name)}</b><small>${fmt(r.measured,6)} g/drop${mixed?' · '+revisions(r,data.settings)+(activeSettings(r).adjusted?' adjusted':' workbook'):''}</small></div>
  <div class="actions">${ib('see:'+i,'list','View weights for '+r.name)}${ib('remove:'+i,'close','Remove '+r.name)}</div></div>
  ${drops.map((d,j)=>`<div class="dose"><div class="stepper">${ib('minus:'+i+':'+j,'minus','Subtract a drop from '+(j?'B':'A'))}<input inputmode="decimal" aria-label="${safe(r.name)} drops in drink ${j?'B':'A'}" value="${fmt(d,7)}" data-key="dose.${i}.${j}">${ib('plus:'+i+':'+j,'plus','Add a drop to '+(j?'B':'A'))}</div><span class="sub" id="weight-${i}-${j}"></span></div>`).join('')}</div>`).join('')}
  ${!m.rows.length?'<p class="caption">Add a concentrate to dose it into drink A, drink B or both.</p>':''}
@@ -790,7 +837,7 @@ function updateMixer(){
  $('#mix-results').innerHTML=`
  <div class="compare">${res.map((x,j)=>`<section class="card cmp"><h3>Drink ${j?'B':'A'} <small>${fmt(m.volumes[j])} mL</small></h3>
  <div class="ghkh"><div><span>General hardness</span><strong>${fmt(x.gh,2)} <small>GH</small></strong></div><div><span>Alkalinity</span><strong>${fmt(x.kh,2)} <small>KH</small></strong></div></div>
- <div class="sub">ppm as CaCO₃${data.settings.adjusted?' · Adjusted':''} · ${fmt(sum(m.rows.map(r=>doseWeight(r.recipe,r.drops[j]))),5)} g concentrate</div></section>`).join('')}</div>
+ <div class="sub">ppm as CaCO₃${mixedSettings(m)?' · Mixed settings':activeSettings(m).adjusted?' · Adjusted':''} · ${fmt(sum(m.rows.map(r=>doseWeight(r.recipe,r.drops[j]))),5)} g concentrate</div></section>`).join('')}</div>
  ${res.some(x=>x.raw[7]>50)?notice('Estimated nitrate exceeds 50 mg/L, the WHO drinking-water guideline. Check your base water, stock strength and dose.'):''}
  <section class="card details-box">
  <div class="line ion-head"><h2>${icon('chart',21)}Mineral profile</h2>${selections([['raw','ppm'],['eq','as CaCO₃'],['mg','mg added']],unitView,'display')}</div>
@@ -806,14 +853,15 @@ function addToDrink(r,slot=null){
  const m=data.mixer
  // A changed bottle can share a preset name. Reuse its numbered row when
  // transferring a second dose of the same bottle for a comparison.
- const recipeKey=config(r)
- let row=m.rows.find(({recipe})=>config(recipe)===recipeKey)
+ const key=recipe=>config(recipe)+'|'+calculationKey(activeSettings(recipe))
+ const recipeKey=key(r)
+ let row=m.rows.find(({recipe})=>key(recipe)===recipeKey)
  if(!row)row=m.rows.find(({recipe})=>{
   const numbered=recipe.name.startsWith(r.name.slice(0,84)+' (')&&/ \(\d+\)$/.test(recipe.name)
-  return numbered&&config({...recipe,name:r.name})===recipeKey
+  return numbered&&key({...recipe,name:r.name})===recipeKey
  })
  if(!row){
-  const rr=copy(r)
+  const rr=m.calculation?pinBody('recipe',copy(r),data.settings):copy(r)
   if(m.rows.some(x=>x.recipe.name===rr.name)){
    let n=2;while(m.rows.some(x=>x.recipe.name===rr.name.slice(0,84)+' ('+n+')'))n++
    rr.name=rr.name.slice(0,84)+' ('+n+')'
@@ -951,14 +999,24 @@ function act(action,el){
   if(!validPrefs(workingPrefs))return showError('Use positive values in New recipe defaults.')
   const {unit,...newPrefs}=workingPrefs
   const modeChanged=!!newPrefs.readyMalates!==!!data.prefs.readyMalates
-  const formulaChanged=['mal','cit','silica'].some(k=>data.settings[k]!==workingSettings[k])
-  const updated=validRecipe(r)&&formulaChanged?withBottle(r,data.bottle,workingSettings):r
+  const detach=$('#use-defaults')?.checked
+  const formulaChanged=detach||['revision','mal','cit','silica'].some(k=>data.settings[k]!==workingSettings[k])
+  const draft=detach&&page==='calculator'?unpinBody(r):r
+  const updated=validRecipe(draft)&&formulaChanged&&!draft.calculation?withBottle(draft,data.bottle,workingSettings):draft
+  if(validRecipe(updated))calc(updated,workingSettings)
+  const mix=detach&&page==='mixer'?unpinBody(m):m
+  for(const row of mix.rows)calc(row.recipe,workingSettings)
   if(modeChanged&&hasMalates(updated)&&positive(data.bottle.water))data.bottle.water=prepare(updated,workingSettings,newPrefs.readyMalates).startWater
   if(modeChanged||formulaChanged)checked.clear()
+  if(detach&&page==='calculator'){
+   data.original=copy(updated);data.currentId=null
+  }else if(detach&&page==='mixer'){
+   data.mixer=mix;data.mixId=null
+  }
   data.current=updated
   data.settings=copy(workingSettings);data.unit=unit;data.prefs=newPrefs
   const saved=persist()
-  close();render();toast(saved?'Settings updated':'Settings updated for this tab')
+  close();render();toast(saved?(detach?'Opened a copy with your settings':'Settings updated'):'Settings updated for this tab')
   break
  }
   case 'copy-list':copyText(recipeText(),'Weights copied');break
@@ -1048,6 +1106,7 @@ function act(action,el){
 document.addEventListener('click',e=>{
  // Following the same Guide link twice doesn't trigger a hashchange.
  const link=e.target.closest('a[href^="#guide/"]')
+ if(link&&dlg.open&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)close()
  if(link&&link.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
   e.preventDefault()
   jumpToGuide(link.hash.split('/')[1])
@@ -1055,6 +1114,11 @@ document.addEventListener('click',e=>{
  }
  const el=e.target.closest('button[data-action]')
  if(el)try{act(el.dataset.action,el)}catch(error){showError(error.message)}
+})
+document.addEventListener('change',e=>{
+ if(e.target.id!=='workbook-version')return
+ workingSettings.revision=e.target.value
+ $('#version-help').textContent=versionHelp(workingSettings.revision)
 })
 document.addEventListener('input',e=>{
  const el=e.target

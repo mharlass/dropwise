@@ -1,5 +1,6 @@
 // Dropwise, web adaptation of Collin Arneson's Dropper Concentrate Ion Calculator
-// and Recipe Creator v1.5.13 © 2025. Modified 2026-12-25. AGPL-3.0, see LICENSE.txt.
+// and Recipe Creator v1.5.13 © 2025. Modified 2026-12-30. AGPL-3.0, see LICENSE.txt.
+import {workbooks,validChoice,knownRevision,resolveRevision,calculationKey} from './versions.js?v=20261230a'
 import {configs} from './recipes.js'
 export const standard = {mal:1.42, cit:1.64, phos:0.996, silica:187500,adjusted:false}
 export const ions = ['Magnesium','Calcium','Sodium','Potassium','Chloride','Sulfate','Phosphate','Nitrate','Bicarbonate','Malate','Citrate','Silica']
@@ -50,8 +51,9 @@ export const nonnegative=n=>n===0||positive(n)
 export const sum=arr=>arr.reduce((a,b)=>a+b,0)
 export const keyName=s=>String(s).normalize('NFKC').trim().toLowerCase().replace(/\s+/g,'').replace(/[•⋅]/g,'·')
 export const validName=n=>typeof n==='string' && !!n.trim() && !/[|=\r\n]/.test(n) && n.length<=100
-export const validConstants = s=>s && (s.adjusted===undefined||typeof s.adjusted==='boolean') && positive(s.mal)&&s.mal<=2 && positive(s.cit)&&s.cit<=3 && nonnegative(s.phos)&&s.phos<=3 && positive(s.silica)&&s.silica<=1e6
-export const validRecipe=r=> r && validName(r.name) && Object.keys(fieldNames).every(k=>positive(r[k])) && Array.isArray(r.parts) && r.parts.length===compounds.length && r.parts.every(nonnegative) && r.parts.some(positive)
+export const validConstants = s=>s && validChoice(s.revision) && (s.adjusted===undefined||typeof s.adjusted==='boolean') && positive(s.mal)&&s.mal<=2 && positive(s.cit)&&s.cit<=3 && nonnegative(s.phos)&&s.phos<=3 && positive(s.silica)&&s.silica<=1e6
+export const validPin=s=>s===undefined||(!!s&&knownRevision(s.revision)&&validConstants(s))
+export const validRecipe=r=> r && validPin(r.calculation) && validName(r.name) && Object.keys(fieldNames).every(k=>positive(r[k])) && Array.isArray(r.parts) && r.parts.length===compounds.length && r.parts.every(nonnegative) && r.parts.some(positive)
 export function parseConfig(text) {
   const r=emptyRecipe(), seen=new Set()
   const labels=new Map(Object.entries(fieldNames).map(([k,v])=>[keyName(v),k]))
@@ -79,10 +81,15 @@ export function config(r){
 }
 export const presets = configs.map(parseConfig)
 export function calc(r,s=standard){
+  s=r?.calculation??s
+  const workbook=workbooks[resolveRevision(s?.revision)]
   if(!validRecipe(r)||!validConstants(s))throw Error('Use positive values in every field and include at least one mineral.')
   const p=r.parts, mal=2/s.mal,cit=3/s.cit
   const factor=i=>i>=14&&i<=16?mal:i>=17&&i<=19?cit:i===28?1e6/s.silica:1
-  const coefficients=compounds.map(c=>p[c.i]*c.mass*factor(c.i))
+  // BP10:BP19 in Recipe Creator. This coefficient enters the circular
+  // batch mass solution, so it must be selected before any salt is weighed.
+  const coefficient=c=>c.i===26?workbook.metasilicate:c.mass
+  const coefficients=compounds.map(c=>p[c.i]*coefficient(c)*factor(c.i))
   const concentration=r.volume*r.target/r.nominal
   const perGram=concentration/(1e6*100.0869)
   // Solve the circular reference CJ = k * (water + CJ * sum(coefficients)).
@@ -96,7 +103,7 @@ export function calc(r,s=standard){
     const g=amounts[c.i]
     // Combine dry and dissolved forms of a compound when testing the limit.
     const gpl=sum(compounds.map(b=>b.solid===c.solid?amounts[b.i]*purity(b):0))*1000/r.water
-    return {...c,purity:purity(c),g,gpl,over:c.limit!=null&&gpl>c.limit}
+    return {...c,mass:coefficient(c),purity:purity(c),g,gpl,over:c.limit!=null&&gpl>c.limit}
   })
   const citrateMetal=(s.adjusted?1:1.5)*cit
   const mg=p[0]+p[1]+p[29]+p[14]*mal+p[17]*citrateMetal+p[22]+p[20]
@@ -115,7 +122,7 @@ export function calc(r,s=standard){
     p[0]+p[1]+p[29]+p[2]+2*(p[3]+p[4]+p[5]+p[6]+p[7]+phos+nitrate+p[26])+p[8]+p[9]+malate*mal+citrate*cit+p[24]+p[25]+p[27]+p[28]]
   const altTarget=r.volume*r.target/r.alt
   if(![...amounts,...perDrop,...sums,total,correction,altTarget,concentration].every(Number.isFinite))throw Error('Choose smaller values to calculate this recipe.')
-  return {total,list,amounts,added:sum(amounts),units,sums,concentration,dropMol,batchMol,correction,perDrop,altTarget}
+  return {calculation:s,total,list,amounts,added:sum(amounts),units,sums,concentration,dropMol,batchMol,correction,perDrop,altTarget}
 }
 export const validWater=w=>w && ['pure','known','ro'].includes(w.mode) && ['known','tap'].every(a=>Array.isArray(w[a])&&w[a].length===12&&w[a].every(nonnegative)) && positive(w.tdsIn) && nonnegative(w.tdsOut) && w.tdsOut<=w.tdsIn && positive(w.report)
 export function baseWater(w) {
@@ -132,6 +139,22 @@ export function analyze(raw,s=standard){
   const gh=eq[0]+eq[1],kh=eq[8]+eq[9]+eq[10]+s.phos*eq[6]
   if(![...eq,gh,kh].every(Number.isFinite))throw Error('Check the drink volume or drop counts.')
   return {raw,eq,gh,kh,ratios:[[gh,kh],[eq[0],eq[1]],[eq[2],eq[3]],[eq[4],eq[5]]]}
+}
+// Apply each saved bottle's conversion factors to its own contribution.
+// Base water is counted once using the comparison's settings. Keep the
+// original arithmetic path when every dose uses the same settings.
+export function compareDrink(doses,volume,water,s=standard){
+  const active=doses.filter(d=>d.drops!==0)
+  const key=calculationKey(s)
+  if(active.every(d=>calculationKey(d.batch.calculation??s)===key))return drink(doses,volume,water,s)
+  const blank=drink([],volume,water,s)
+  const parts=active.map(d=>drink([d],volume,ions.map(()=>0),d.batch.calculation??s))
+  const all=[blank,...parts]
+  const totals=k=>ions.map((_,i)=>sum(all.map(x=>x[k][i])))
+  const raw=totals('raw'),eq=totals('eq'),mg=totals('mg')
+  const gh=sum(all.map(x=>x.gh)),kh=sum(all.map(x=>x.kh))
+  if(![...raw,...eq,...mg,gh,kh].every(Number.isFinite))throw Error('Check the drink volume or drop counts.')
+  return {raw,eq,mg,gh,kh,ratios:[[gh,kh],[eq[0],eq[1]],[eq[2],eq[3]],[eq[4],eq[5]]],elementalCl:sum(all.map(x=>x.elementalCl))}
 }
 export function drink(doses,volume,water,s=standard){
   if(!positive(volume)||doses.some(d=>!nonnegative(d.drops)))throw Error('Enter a positive drink volume and a nonnegative number of drops.')

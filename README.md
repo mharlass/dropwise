@@ -1,6 +1,6 @@
 # [Open Dropwise · Coffee water calculator ↗](https://mharlass.github.io/dropwise/)
 
-> **Collin Arneson created the original concentrate recipes and the [Dropper Concentrate Ion Calculator and Recipe Creator](https://docs.google.com/spreadsheets/d/1dU1Dx_KdGDZWtbQS4Q8RnI9QnLpDdtMg11umFWD_FVU/edit?usp=sharing).** Dropwise adapts his work for the web so you can weigh a bottle, calibrate your dropper and compare drinks.
+> **Collin Arneson created the original concentrate recipes and the [Dropper Concentrate Ion Calculator and Recipe Creator](https://docs.google.com/spreadsheets/d/1Qiz5WXyqBfuQq1VjiA-6fQUrcgUPvdt069-fBKrQmDw/edit?usp=sharing).** Dropwise adapts his work for the web so you can weigh a bottle, calibrate your dropper and compare drinks.
 >
 > Original recipe sheets · [Round 2 DIY](https://docs.google.com/spreadsheets/d/1Vm07yCvY7J1NCYsAK5FaaKn7W0HO7HAwCE0bjrQ2QBg/edit?gid=1237149400#gid=1237149400) · [Anhydrous](https://docs.google.com/spreadsheets/d/1FXHO8cKcH5fmxyr_mFow8VGQnaoAA36OeuMwPhhdC40/edit)
 
@@ -58,11 +58,17 @@ One drop from the original Laurentide DIY bottle delivers the same minerals to e
 
 **Bottle strength** contains the spreadsheet’s calibration volume and target per nominal drop. These define the concentration of each recipe unit. Change them only when you want to recalculate the mineral weights for a different strength.
 
+## Dropwise releases and spreadsheet versions
+
+[Dropwise changelog](CHANGELOG.md) · [Spreadsheet history](https://mharlass.github.io/dropwise/#guide/versions)
+
+The banner identifies the spreadsheet used for the current calculation. **Settings → Calculations** lets you follow the latest verified spreadsheet or fix a specific version. The legacy option reproduces an older sodium metasilicate calculation. Switching versions preserves the recipe ratios. A saved profile keeps the specific calculation revision and chemistry used to create it. You can try different settings on a copy.
+
 ## Profiles and settings
 
 **Save profile** stores a recipe with its bottle settings, or both drinks together in the mixer. Loading a recipe uses its saved bottle settings. Profiles stay in the current browser on this site. To move them, save your working recipes and drinks, use **Profiles → Export all**, then **Import → Choose file** on the new device or site. Keep personal backups out of a public repository.
 
-The moon or sun toggles appearance. **Settings** includes system appearance, malate preparation, weight units, precision, drop step, zero rows, new-recipe defaults and global chemistry. **Workbook** is the default for ion estimates. **Adjusted** changes selected ion calculations only. See the [calculation notes](https://mharlass.github.io/dropwise/#guide/math) and [math audit](MATH-AUDIT.md) for numerical comparisons and limitations.
+The moon or sun toggles appearance. **Settings** includes system appearance, malate preparation, weight units, precision, drop step, zero rows, new-recipe defaults and chemistry defaults. **Workbook** is the default for ion estimates. **Adjusted** changes selected ion calculations only. See the [calculation notes](https://mharlass.github.io/dropwise/#guide/math) and [math audit](MATH-AUDIT.md) for numerical comparisons and limitations.
 
 ## Host your own copy
 
@@ -81,12 +87,13 @@ From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1` and
 Run `npm test` with Node.js 22 or newer, or run `node tests/verify.mjs`, `node tests/audit.mjs` and `node preparation.test.mjs` separately. No dependency installation is needed. The test data is a numerical subset of the workbooks and contains no profile backups.
 The **Source code** links in the footer and guide open the [Dropwise repository](https://github.com/mharlass/dropwise). If you host a modified fork, point these links in `index.html` and `guide.js` at the repository for your version.
 
-Run `python3 package-source.py` after edits to refresh the optional source archive. This script uses the Python standard library. Commit the new archive together with the edits.
+When releasing an app update, add the entry in `versions.js`, match the package version and run `node version.test.mjs --write` to refresh the changelog. Run `python3 package-source.py` after edits to refresh the optional source archive. This script uses the Python standard library. Commit the new archive together with the edits.
 
 | File | Purpose |
 | --- | --- |
 | `index.html` | Entry point, theme initialization, navigation shell |
 | `app.js` | Calculator, drink mixer, weighing steps, inventory, profiles and settings |
+| `versions.js`, `version.test.mjs` | Spreadsheet revisions, saved settings, release history and version tests |
 | `model.js` | Mass solver, per-drop and drink calculations, v2 strings, form swaps |
 | `preparation.js`, `preparation.test.mjs` | Ingredient lists, malate reactions, water and CO₂ balance, preparation tests |
 | `recipes.js` | All 16 built-in recipe codes |
@@ -99,7 +106,7 @@ Run `python3 package-source.py` after edits to refresh the optional source archi
 
 ## Credits and license
 
-This web adaptation of the Dropper Concentrate Ion Calculator and Recipe Creator by Collin Arneson (copyright © 2025) was last modified on 27 December 2026. Changes include the interface and illustrations, direct mass solver, merged recipe collections, mineral inventory, guided weighing, in-bottle malate preparation, scaling by finished weight, form swaps, adjusted estimates and profile management.
+This web adaptation of the Dropper Concentrate Ion Calculator and Recipe Creator by Collin Arneson (copyright © 2025) was last modified on 30 December 2026. Changes include the interface and illustrations, direct mass solver, merged recipe collections, mineral inventory, guided weighing, in-bottle malate preparation, scaling by finished weight, form swaps, adjusted estimates and profile management.
 
 The application is distributed without warranty under the [GNU Affero General Public License, version 3](LICENSE.txt). Keep the license, attribution and access to corresponding source available when hosting the app. DM Sans is included under the [SIL Open Font License](fonts/OFL.txt).
 

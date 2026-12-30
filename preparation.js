@@ -1,7 +1,7 @@
 // Dropwise · AGPL-3.0 · 2026-12-27
 // Recipe ratios, v2 strings and ion calculations refer to the finished salts.
 // Only this layer converts them to physical ingredients to weigh.
-import {calc,compounds,positive,standard,sum} from './model.js'
+import {calc,compounds,positive,standard,sum} from './model.js?v=20261230a'
 
 const CO2=44.0095
 export const acid={i:compounds.length,key:'C₄H₆O₅',formula:'C₄H₆O₅',name:'Malic acid',

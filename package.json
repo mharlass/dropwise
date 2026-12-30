@@ -1,1 +1,9 @@
-{"name":"dropwise","private":true,"type":"module","scripts":{"test":"node tests/verify.mjs && node tests/audit.mjs && node preparation.test.mjs"}}
+{
+  "name": "dropwise",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/verify.mjs && node tests/audit.mjs && node preparation.test.mjs && node version.test.mjs"
+  },
+  "version": "1.0.0"
+}

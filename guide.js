@@ -1,6 +1,7 @@
+import {workbooks,latest,versionName,releases,releaseNote} from './versions.js?v=20261230a'
 import {icon} from './art.js'
 const sources={
- calculator:'https://docs.google.com/spreadsheets/d/1dU1Dx_KdGDZWtbQS4Q8RnI9QnLpDdtMg11umFWD_FVU/edit?usp=sharing',
+ calculator:workbooks[latest].source,
  diy:'https://docs.google.com/spreadsheets/d/1Vm07yCvY7J1NCYsAK5FaaKn7W0HO7HAwCE0bjrQ2QBg/edit?gid=1237149400#gid=1237149400',
  anhydrous:'https://docs.google.com/spreadsheets/d/1FXHO8cKcH5fmxyr_mFow8VGQnaoAA36OeuMwPhhdC40/edit',
  notes:'https://decentespresso.com/dcamp/bookmarks#/message/582?c=6583'
@@ -10,7 +11,7 @@ export function guide(){return `
 <div class="page-top"><h1>Guide</h1><a class="btn secondary" href="#calculator">Calculator</a></div>
 <div class="guide">
  <aside class="card">
-  ${[['bottle','Water & final weight'],['malates','Powders & malates'],['cups','Drink impact'],['recipes','Collections & swaps'],['ratios','Recipe ratios'],['calibrate','Calibrate a dropper'],['compare','Compare drinks'],['water','Base water & RO'],['math','Calculation notes'],['save','Profiles & backups'],['credits','Acknowledgements and sources']].map(([id,t])=>`<button data-action="jump:${id}">${t}</button>`).join('')}
+  ${[['bottle','Water & final weight'],['malates','Powders & malates'],['cups','Drink impact'],['recipes','Collections & swaps'],['ratios','Recipe ratios'],['calibrate','Calibrate a dropper'],['compare','Compare drinks'],['water','Base water & RO'],['math','Calculation notes'],['save','Profiles & backups'],['versions','Spreadsheet versions'],['changelog','Dropwise changelog'],['credits','Acknowledgements and sources']].map(([id,t])=>`<button data-action="jump:${id}">${t}</button>`).join('')}
  </aside>
  <article class="card reading">
   <section id="bottle">
@@ -108,8 +109,8 @@ export function guide(){return `
   <section id="math">
    <h2>${icon('calculator')}Calculation notes</h2>
    <p>Unit concentration equals calibration volume × target per nominal drop ÷ nominal drop mass. The calculation includes the mass of all added compounds and liquid stocks in the finished bottle. It solves the workbook’s circular mass balance directly. If ingredients would occupy 100% or more of the final mass, no positive water batch can achieve that strength.</p>
-   <p>Changing <b>Settings → Advanced chemistry</b> affects all recipes, including saved ones. The default effective proton binding counts are 1.42 for malate, 1.64 for citrate and 0.996 for phosphate. The workbook accounts for partial binding in malate and citrate weights and in the alkalinity calculation. Colloidal silica defaults to 187,500 ppm. The model follows the original sheet’s assumptions and does not simulate pH or equilibrium.</p>
-   <p><b>Workbook mode</b> reproduces the v1.5.13 drink formulas. <b>Adjusted mode</b> changes the following ion estimates. Weights and recipe ratios stay fixed. Choose a mode in Settings.</p>
+   <p>Changing <b>Settings → Advanced chemistry</b> updates unsaved recipes. Saved profiles keep their original values. The default effective proton binding counts are 1.42 for malate, 1.64 for citrate and 0.996 for phosphate. The workbook accounts for partial binding in malate and citrate weights and in the alkalinity calculation. Colloidal silica defaults to 187,500 ppm. The model follows the original sheet’s assumptions and does not simulate pH or equilibrium.</p>
+   <p><b>Workbook mode</b> uses the selected spreadsheet’s drink formulas. <b>Adjusted mode</b> changes the following ion estimates. Weights and recipe ratios stay fixed. Choose a mode in Settings.</p>
    <p><b>Chloride.</b> F51 counts both chloride ions, then uses 70.90 g/mol for each. Adjusted mode uses 35.45 per chloride and doubles the sheet’s 0.70585 CaCO₃ factor to 1.4117. This halves the added chloride in raw ppm. Measured base-water chloride stays intact. See <a href="https://ciaaw.org/chlorine.htm" target="_blank" rel="noopener">CIAAW</a>.</p>
    <p><b>Citrate salts.</b> B51, D51 and E51 give 1.5 times the metal contribution implied by AX10, AZ10 and BB10. Adjusted mode uses the number of metal ions in each formula unit. Magnesium citrate can therefore change GH. See the formulas for <a href="https://pubchem.ncbi.nlm.nih.gov/compound/6099959" target="_blank" rel="noopener">magnesium</a>, <a href="https://pubchem.ncbi.nlm.nih.gov/compound/6224" target="_blank" rel="noopener">sodium</a> and <a href="https://pubchem.ncbi.nlm.nih.gov/compound/13344" target="_blank" rel="noopener">potassium citrate</a>.</p>
    <p><b>Malate.</b> Adjusted mode uses the <a href="https://pubchem.ncbi.nlm.nih.gov/compound/160434" target="_blank" rel="noopener">malate dianion</a> at 132.07 g/mol in place of 133.08, and uses 100.0869 ÷ 132.07 as its CaCO₃ factor before applying proton binding. This can slightly change KH.</p>
@@ -120,8 +121,28 @@ export function guide(){return `
    <h2>${icon('save')}Profiles &amp; backups</h2>
    <p>The moon or sun switches themes. In <b>Settings</b> you can follow your device’s appearance, change precision and drop increments, hide empty ion rows or set defaults for new recipes.</p>
    <p><b>Save profile</b> keeps a named copy with notes in this browser. Saving in the mixer preserves both drinks, their dropper settings and the base water. You can also save a water profile separately. Loading a profile replaces the corresponding working draft. Saved snapshots stay unchanged until you explicitly update them.</p>
-   <p><b>Import</b> accepts v2 workbook strings, including decimal commas and subscript formulas. <b>Recipe code</b> copies the current v2 string. These codes preserve the spreadsheet’s six settings and compound ratios, including its legacy second volume. The current drink preview stays separate. Save a drink in the mixer to keep its volume and dose together. Dropwise keeps the full numerical precision. Workbook exports may round to eight decimals. Each workbook accepts the magnesium sulfate form listed in that sheet. A recipe with both forms is specific to Dropwise. Malate recipes store the finished salt ratios and total recipe water. The <b>Malates</b> setting determines which ingredients you weigh when you load them. Codes leave out global settings and notes.</p>
+   <p><b>Import</b> accepts v2 workbook strings, including decimal commas and subscript formulas. <b>Recipe code</b> copies the current v2 string. These codes preserve the spreadsheet’s six settings and compound ratios, including its legacy second volume. The current drink preview stays separate. Save a drink in the mixer to keep its volume and dose together. Dropwise keeps the full numerical precision. Workbook exports may round to eight decimals. Each workbook accepts the magnesium sulfate form listed in that sheet. A recipe with both forms is specific to Dropwise. Malate recipes store the finished salt ratios and total recipe water. The <b>Malates</b> setting determines which ingredients you weigh when you load them. Codes omit the spreadsheet version, chemistry settings and notes. Importing a code uses your current defaults. Use a Dropwise profile to preserve the exact calculation.</p>
    <p>For another device, use <b>Profiles</b> and <b>Export all</b>, then import the JSON file there. It includes saved profiles, mineral shelf, global calculation settings and display preferences. Import merges profiles and minerals and restores the exported settings. Back up before clearing browser data or changing devices. There is no automatic cloud sync.</p>
+  </section>
+  <section id="versions" aria-labelledby="versions-heading">
+   <h2 id="versions-heading" tabindex="-1">${icon('calculator')}Spreadsheet versions</h2>
+   <p>The credit banner shows the spreadsheet used for the current calculation. <b>Settings → Calculations</b> lets you follow the latest version tested in Dropwise or choose a fixed version. The default is <b>Latest verified</b> (${versionName(latest)}).</p>
+   <p>Saving a profile keeps a copy of the exact spreadsheet revision, ion mode and chemistry values. Each saved bottle keeps its settings in the mixer. The base water is counted once using the comparison’s settings. To try another version, load a profile, open <b>Calculations</b> and choose to work on a copy.</p>
+   <p>Profiles saved before version tracking use v1.5.13 with the chemistry found in the browser or backup. When an older export has no chemistry settings, Dropwise uses the original defaults.</p>
+   <h3>Spreadsheet version history</h3>
+   <p><a href="${workbooks['1.5.13-r1'].source}" target="_blank" rel="noopener"><b>v1.5.13</b></a> uses 212.137 g/mol for sodium metasilicate pentahydrate. The Silica recipe in this sheet also doubled its colloidal silica ratio from 1 to 2.</p>
+   <p><a href="${workbooks['1.5.11-r1'].source}" target="_blank" rel="noopener"><b>v1.5.11</b></a> uses the older factor of 122.063. Choose it only to reproduce older calculations. Changing the calculation version preserves your ingredient forms, ratios and drop calibration. To recreate an older recipe, import its original code.</p>
+   <p>A recipe number such as Laurentide v8.4 identifies the blend. The <b>v=2</b> in a recipe code identifies the export format.</p>
+  </section>
+  <section id="changelog" aria-labelledby="changelog-heading">
+   <h2 id="changelog-heading" tabindex="-1">${icon('list')}Dropwise changelog</h2>
+   <p class="release-note">${releaseNote}</p>
+   <div class="release-list">${releases.map(({date,version,title,items})=>`
+    <div class="release">
+     <div class="release-date">${version?`<span>v${version}</span>`:''}${date}</div>
+     <h3>${title}</h3>
+     <ul>${items.map(item=>`<li>${item}</li>`).join('')}</ul>
+    </div>`).join('')}</div>
   </section>
   <section id="credits" aria-labelledby="credits-heading">
    <h2 id="credits-heading" tabindex="-1">${icon('book')}Acknowledgements and sources</h2>
@@ -136,7 +157,7 @@ export function guide(){return `
    <p class="copyright">Original workbook © 2025 Collin Arneson.</p>
    <details>
     <summary>Which workbook versions does Dropwise use?${icon('down',18)}</summary>
-    <p>The original calculator linked above showed v1.5.11 on 25 December 2026. Dropwise uses the v1.5.13 weight formulas, also used in Round 2 DIY. These include 212.137 for sodium metasilicate pentahydrate. The anhydrous recipes use 120.37 for magnesium sulfate from the Round 2 Anhydrous sheet. See <a href="#guide/recipes">Recipe collections</a> for a comparison.</p>
+    <p>The general and Round 2 DIY presets come from v1.5.13. The Round 2 Anhydrous presets come from v1.5.11. See <a href="#guide/versions">Spreadsheet versions</a> to choose which formulas to use. The anhydrous recipes use 120.37 for magnesium sulfate from the Round 2 Anhydrous sheet. See <a href="#guide/recipes">Recipe collections</a> for a comparison.</p>
    </details>
    <h3>Dropwise source code and license</h3>
    <p>The GitHub repository includes the app and its tests. The math audit compares the results with the original spreadsheets for individual minerals, mixtures and drinks.</p>

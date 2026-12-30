@@ -8,12 +8,18 @@ For all 16 presets, the finished compound weights match the stored worksheet res
 
 | Source | Version found | Use in Dropwise |
 | --- | --- | --- |
-| General calculator supplied for this project | v1.5.13 | Eight original recipes, 29 forms, reference calculations |
-| [Linked master](https://docs.google.com/spreadsheets/d/1dU1Dx_KdGDZWtbQS4Q8RnI9QnLpDdtMg11umFWD_FVU/edit) | v1.5.11 | Version comparison. The master used 122.063 in BP10, while v1.5.13 uses 212.137 for Na₂SiO₃·5H₂O. |
+| [General calculator](https://docs.google.com/spreadsheets/d/1Qiz5WXyqBfuQq1VjiA-6fQUrcgUPvdt069-fBKrQmDw/edit?usp=sharing) | v1.5.13 | Eight original recipes, 29 forms, reference calculations |
+| [Legacy calculator](https://docs.google.com/spreadsheets/d/1dU1Dx_KdGDZWtbQS4Q8RnI9QnLpDdtMg11umFWD_FVU/edit) | v1.5.11 | Version comparison. The master used 122.063 in BP10, while v1.5.13 uses 212.137 for Na₂SiO₃·5H₂O. |
 | [Round 2 DIY](https://docs.google.com/spreadsheets/d/1Vm07yCvY7J1NCYsAK5FaaKn7W0HO7HAwCE0bjrQ2QBg/edit?gid=1237149400#gid=1237149400) | v1.5.13 | Four additional presets with Epsom salt, identical numeric formulas to the supplied sheet |
 | [Round 2 anhydrous](https://docs.google.com/spreadsheets/d/1FXHO8cKcH5fmxyr_mFow8VGQnaoAA36OeuMwPhhdC40/edit) | v1.5.11 | Four variants with 120.37 for MgSO₄ in R10. These do not use metasilicate. |
 
 Version numbers identify the calculator. Recipe numbers such as Laurentide v8.4 identify a particular blend. The anhydrous workbook assigns 0.0760 g/drop to Tethys and 0.0727 to Espresso. The DIY file reverses these. The app preserves each sheet's values, including the anhydrous Espresso ratio in Q13, which has an extra decimal place compared with the exported recipe string.
+
+### Version checks on 30 December 2026
+
+All 1,150 formula cells and stored values in the two visible sheets of Collin’s linked v1.5.13 export matched the earlier v1.5.13 file. The legacy v1.5.11 workbook uses 122.063 in the shared BP10:BP19 metasilicate formula. Dropwise retains that value only for legacy calculations. The other changes in the two exports concern example inputs, labels, and recipe text. In particular, the colloidal silica input in BS19 changed from 1 to 2, giving 4.381 g and 9.270 g respectively with 80 g water. The calculation selector preserves ratios in the selected recipe.
+
+The audit below covers the default v1.5.13 calculations. Run `node version.test.mjs` for additional tests covering legacy weights, pinned calculations, mixed profiles and backups.
 
 ## How to read the results
 
